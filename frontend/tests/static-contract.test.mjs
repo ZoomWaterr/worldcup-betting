@@ -74,3 +74,21 @@ test('rank page refreshes and uses FLIP movement animation', async () => {
   assert.match(page, /getBoundingClientRect/);
   assert.match(page, /animate\(\[/);
 });
+
+test('world cup data modules are backed by gateway resources and mysql seed tables', async () => {
+  const api = await text('api/index.js');
+  const home = await text('index.html');
+  const sql = await readFile(path.resolve(root, '..', 'init.sql'), 'utf8');
+
+  assert.match(api, /\/worldcup\/groups/);
+  assert.match(api, /\/worldcup\/fixtures/);
+  assert.match(api, /\/worldcup\/teams/);
+  assert.match(api, /\/worldcup\/predict/);
+  assert.match(home, /worldcup-data\.js/);
+
+  assert.match(sql, /CREATE TABLE wc_team/);
+  assert.match(sql, /CREATE TABLE wc_group/);
+  assert.match(sql, /CREATE TABLE wc_fixture/);
+  assert.match(sql, /CREATE TABLE wc_group_standing/);
+  assert.match(sql, /wc26-72/);
+});

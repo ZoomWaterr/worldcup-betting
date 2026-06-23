@@ -36,7 +36,13 @@ public class EloPredictor {
     public static PredictionResult predict(String teamAName, String teamBName) {
         TeamProfile a = TeamProfileRepository.getOrDefault(teamAName);
         TeamProfile b = TeamProfileRepository.getOrDefault(teamBName);
+        PredictionResult result = predict(a, b, TeamProfileRepository.getHeadToHead(a, b));
+        result.setTeamAName(teamAName);
+        result.setTeamBName(teamBName);
+        return result;
+    }
 
+    public static PredictionResult predict(TeamProfile a, TeamProfile b, HeadToHead h2h) {
         // 1 — Elo logistic (long‑term strength)
         double eloDiff = a.getEloRating() - b.getEloRating();
         double eloHome = logistic(eloDiff);
@@ -51,7 +57,6 @@ public class EloPredictor {
         double matchupAdj = clamp(matchupDiff * 0.10, -0.10, 0.10) * MATCHUP_SCALE;
 
         // 4 — head‑to‑head history (bounded ±0.06)
-        HeadToHead h2h = TeamProfileRepository.getHeadToHead(a, b);
         double historicalHome;
         double historyReliability;
         if (h2h != null && h2h.effectiveSample > 0) {
@@ -102,8 +107,8 @@ public class EloPredictor {
                         : "两队无可用直接交锋，此项保持中性不影响预测");
 
         PredictionResult r = new PredictionResult();
-        r.setTeamAName(teamAName);
-        r.setTeamBName(teamBName);
+        r.setTeamAName(a.getName());
+        r.setTeamBName(b.getName());
         r.setWinA(round2(winA));
         r.setDraw(round2(drawRate));
         r.setWinB(round2(winB));

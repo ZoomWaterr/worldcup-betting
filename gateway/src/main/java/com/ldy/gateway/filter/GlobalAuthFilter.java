@@ -33,7 +33,7 @@ public class GlobalAuthFilter implements GlobalFilter, Ordered {
         String path = request.getURI().getPath();
 
         // 白名单直接放行
-        if (WHITE_LIST.contains(path)) {
+        if (WHITE_LIST.contains(path) || path.startsWith("/worldcup/")) {
             return chain.filter(exchange);
         }
 

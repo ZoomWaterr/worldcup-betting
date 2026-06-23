@@ -20,6 +20,10 @@ spring:
           uri: lb://match-service
           predicates:
             - Path=/bet/**
+        - id: match-service-worldcup
+          uri: lb://match-service
+          predicates:
+            - Path=/worldcup/**
   sleuth:
     sampler:
       probability: 1.0

@@ -132,6 +132,44 @@ export function predictMatch(teamA, teamB) {
   });
 }
 
+export function getWorldCupOverview() {
+  return request('/worldcup/overview');
+}
+
+export function getWorldCupGroups() {
+  return request('/worldcup/groups');
+}
+
+export function getWorldCupFixtures(params = {}) {
+  const query = new URLSearchParams();
+  if (params.group) query.set('group', params.group);
+  if (params.date) query.set('date', params.date);
+  const suffix = query.toString() ? `?${query}` : '';
+  return request(`/worldcup/fixtures${suffix}`);
+}
+
+export function getWorldCupTeams(params = {}) {
+  const query = new URLSearchParams();
+  if (params.group) query.set('group', params.group);
+  const suffix = query.toString() ? `?${query}` : '';
+  return request(`/worldcup/teams${suffix}`);
+}
+
+export function getWorldCupTeam(teamId) {
+  return request(`/worldcup/teams/${teamId}`);
+}
+
+export function predictWorldCupMatch(payload) {
+  return request('/worldcup/predict', {
+    method: 'POST',
+    body: payload
+  });
+}
+
+export function getWorldCupBracket() {
+  return request('/worldcup/bracket');
+}
+
 export function placeBet(matchId, betOn, amount) {
   return request('/bet/place', {
     method: 'POST',

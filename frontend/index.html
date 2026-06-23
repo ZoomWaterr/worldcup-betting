@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link rel="stylesheet" href="./styles/worldcup-data.css" />
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { overflow-x: hidden; scroll-behavior: auto; }
@@ -475,6 +476,7 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
     <span class="logo">worldcup 2026</span>
     <div class="nav-links">
       <a href="#hero">glory</a>
+      <a href="#worldcup-data">数据</a>
       <a href="bet.html">竞猜</a>
       <a href="rank.html">排行榜</a>
       <a href="login.html">登录</a>
@@ -535,8 +537,56 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
   <!-- Cards Trigger Zone -->
   <div id="cards-trigger" style="height:320vh;"></div>
 
+  <section id="worldcup-data" class="data-section" aria-labelledby="data-title">
+    <div class="data-shell">
+      <header class="data-header">
+        <div>
+          <p class="data-eyebrow">mysql resource service</p>
+          <h2 id="data-title">2026 世界杯数据中枢</h2>
+        </div>
+        <div class="data-overview" id="wc-overview">正在读取 MatchService 数据库</div>
+      </header>
+
+      <div class="group-tabs" id="wc-group-tabs" aria-label="小组选择"></div>
+
+      <div class="data-grid">
+        <article class="data-panel data-panel-main">
+          <div class="panel-title">
+            <span>小组积分与强度</span>
+            <strong id="wc-group-score">--</strong>
+          </div>
+          <div id="wc-group-board" class="group-board state-inline">等待小组数据</div>
+        </article>
+
+        <article class="data-panel">
+          <div class="panel-title">
+            <span>赛程时间线</span>
+            <strong id="wc-fixture-count">--</strong>
+          </div>
+          <div id="wc-fixtures" class="fixture-list state-inline">等待赛程数据</div>
+        </article>
+
+        <article class="data-panel">
+          <div class="panel-title">
+            <span>球队详情 / 对阵记录</span>
+            <strong id="wc-team-label">team</strong>
+          </div>
+          <div id="wc-team-detail" class="team-detail state-inline">选择一支球队查看历史特征</div>
+        </article>
+
+        <article class="data-panel">
+          <div class="panel-title">
+            <span>淘汰赛对阵图</span>
+            <strong>seeded</strong>
+          </div>
+          <div id="wc-bracket" class="bracket-grid state-inline">等待对阵图骨架</div>
+        </article>
+      </div>
+    </div>
+  </section>
+
   <!-- Spacer -->
-  <div style="height:150vh;"></div>
+  <div style="height:90vh;"></div>
 
   <!-- Section 3: Final Call -->
   <section id="section-three">
@@ -1022,6 +1072,7 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
 })();
 </script>
 <script type="module" src="./js/home-stats.js"></script>
+<script type="module" src="./js/worldcup-data.js"></script>
 </body>
 </html>
 
