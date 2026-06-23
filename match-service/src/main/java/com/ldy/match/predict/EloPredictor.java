@@ -110,6 +110,10 @@ public class EloPredictor {
         r.setConfidence(confidence);
         r.setUpsetRisk(upsetRisk);
         r.setFactors(factors);
+
+        // attach Poisson score prediction
+        ScorePredictor.attachScorePrediction(r, a, b);
+
         return r;
     }
 
