@@ -554,6 +554,25 @@ td {
   to { opacity: 1; transform: translateY(0); }
 }
 
+.team-display {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-width: 0;
+}
+
+.team-display-flag {
+  display: inline-block;
+  object-fit: contain;
+  border: 0;
+  border-radius: 0.12rem;
+  background: transparent;
+  box-shadow: none;
+  line-height: 0;
+  vertical-align: -0.2em;
+  flex: 0 0 auto;
+}
+
 @media (max-width: 780px) {
   .site-nav {
     align-items: flex-start;

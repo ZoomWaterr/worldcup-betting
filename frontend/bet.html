@@ -8,6 +8,333 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="./styles/app.css">
+  <style>
+    /* ===== 竞猜页专属样式 ===== */
+    :root {
+      --gold: #d4af37;
+      --bg: #0a0a0a;
+      --panel: #1a1a1a;
+      --line: rgba(255,255,255,0.08);
+      --line-gold: rgba(212,175,55,0.6);
+      --text: #ffffff;
+      --muted: #999999;
+      --faint: #666666;
+    }
+
+    /* ⓘ 技术信息按钮 */
+    .tech-info-btn {
+      position: fixed;
+      top: 20px;
+      right: 80px;
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      border: 1px solid rgba(212,175,55,0.5);
+      background: rgba(10,10,10,0.8);
+      color: #d4af37;
+      cursor: pointer;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.3s ease;
+      z-index: 100;
+    }
+    .tech-info-btn:hover {
+      background: rgba(212,175,55,0.15);
+      border-color: #d4af37;
+    }
+    .tech-tooltip {
+      position: fixed;
+      top: 60px;
+      right: 20px;
+      width: 260px;
+      background: rgba(10,10,10,0.95);
+      border: 1px solid rgba(212,175,55,0.4);
+      border-radius: 12px;
+      padding: 16px;
+      display: none;
+      z-index: 1000;
+      backdrop-filter: blur(18px);
+    }
+    .tech-tooltip.show { display: block; }
+    .tech-tooltip dl {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 8px 12px;
+      margin: 0;
+      font-size: 12px;
+    }
+    .tech-tooltip dt { color: #d4af37; font-weight: 600; }
+    .tech-tooltip dd { color: #999; margin: 0; }
+
+    /* 今日赛程 */
+    .today-schedule {
+      margin-bottom: 2.5rem;
+    }
+    .schedule-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 1rem;
+    }
+    .schedule-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      color: #d4af37;
+      text-transform: uppercase;
+    }
+    .date-tabs {
+      display: flex;
+      gap: 6px;
+    }
+    .date-tab {
+      padding: 4px 12px;
+      border: 1px solid rgba(255,255,255,0.12);
+      border-radius: 20px;
+      background: transparent;
+      color: #999;
+      font-size: 11px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .date-tab.active {
+      background: rgba(212,175,55,0.15);
+      border-color: #d4af37;
+      color: #d4af37;
+    }
+    .date-tab:hover { border-color: rgba(255,255,255,0.3); }
+    .schedule-scroll {
+      display: flex;
+      gap: 12px;
+      overflow-x: auto;
+      padding-bottom: 8px;
+      scrollbar-width: none;
+    }
+    .schedule-scroll::-webkit-scrollbar { display: none; }
+    .schedule-card {
+      flex-shrink: 0;
+      width: 200px;
+      background: #111;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 10px;
+      padding: 14px;
+      cursor: pointer;
+      transition: all 0.3s ease;
+    }
+    .schedule-card:hover {
+      border-color: rgba(212,175,55,0.5);
+    }
+    .schedule-card .sc-teams {
+      font-size: 15px;
+      margin: 8px 0;
+      line-height: 1.6;
+    }
+    .schedule-card .sc-time {
+      font-size: 11px;
+      color: #666;
+      letter-spacing: 0.05em;
+    }
+    .schedule-card .sc-group {
+      font-size: 10px;
+      color: #d4af37;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+    }
+
+    /* 赛事卡片 - 新版 */
+    .match-card {
+      background: #1a1a1a;
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 16px;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      cursor: pointer;
+    }
+    .match-card:hover {
+      border-color: rgba(212,175,55,0.5);
+      background: #222222;
+      transform: translateY(-2px);
+    }
+    .match-card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 16px;
+    }
+    .group-tag {
+      font-size: 10px;
+      letter-spacing: 0.08em;
+      color: #d4af37;
+      text-transform: uppercase;
+      padding: 3px 10px;
+      border: 1px solid rgba(212,175,55,0.3);
+      border-radius: 4px;
+    }
+    .upset-tag {
+      font-size: 11px;
+      padding: 3px 10px;
+      border-radius: 4px;
+      font-weight: 600;
+    }
+    .upset-tag.high  { background: rgba(226,75,74,0.2);  color: #e24b4a; border: 1px solid rgba(226,75,74,0.4); }
+    .upset-tag.mid   { background: rgba(239,159,39,0.2); color: #ef9f27; border: 1px solid rgba(239,159,39,0.4); }
+    .upset-tag.low   { background: rgba(99,153,34,0.2);  color: #81c341; border: 1px solid rgba(99,153,34,0.4); }
+
+    .match-teams {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 18px;
+    }
+    .team-side {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      flex: 1;
+    }
+    .team-side.right { text-align: center; }
+    .team-flag { font-size: 32px; }
+    .team-name { font-size: 15px; font-weight: 600; color: #fff; }
+    .team-sub { font-size: 10px; color: #555; }
+    .match-center {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 0 16px;
+    }
+    .vs-text {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 18px;
+      font-weight: 900;
+      color: #333;
+      letter-spacing: 0.1em;
+    }
+    .match-time {
+      font-size: 11px;
+      color: #d4af37;
+      letter-spacing: 0.05em;
+    }
+
+    /* 胜率条 */
+    .odds-bar-container {
+      display: flex;
+      height: 8px;
+      border-radius: 4px;
+      overflow: hidden;
+      background: rgba(255,255,255,0.04);
+      margin-bottom: 6px;
+    }
+    .odds-segment {
+      height: 100%;
+      border-radius: 4px;
+      transition: width 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+      display: flex;
+      align-items: center;
+      min-width: 0;
+    }
+    .odds-segment.win-a { background: #d4af37; }
+    .odds-segment.draw  { background: #555555; }
+    .odds-segment.win-b { background: #4a7c59; }
+    .odds-label {
+      font-size: 10px;
+      font-weight: 700;
+      color: #fff;
+      padding: 0 6px;
+      white-space: nowrap;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.5);
+    }
+    .odds-labels-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10px;
+      color: #555;
+      padding: 0 4px;
+      margin-bottom: 16px;
+    }
+
+    /* 卡片底部 */
+    .match-card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .confidence {
+      font-size: 11px;
+      color: #666;
+    }
+    .bet-buttons {
+      display: flex;
+      gap: 6px;
+    }
+    .bet-btn {
+      padding: 8px 16px;
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 6px;
+      background: rgba(255,255,255,0.04);
+      color: #ccc;
+      font-size: 12px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+    }
+    .bet-btn:hover {
+      background: rgba(212,175,55,0.15);
+      border-color: #d4af37;
+      color: #fff;
+    }
+    .bet-btn:disabled {
+      opacity: 0.35;
+      cursor: not-allowed;
+    }
+    .bet-btn:disabled:hover {
+      background: rgba(255,255,255,0.04);
+      border-color: rgba(255,255,255,0.15);
+      color: #ccc;
+    }
+
+    /* 积分输入 */
+    .bet-amount-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .bet-amount-row label {
+      font-size: 11px;
+      color: #555;
+      white-space: nowrap;
+    }
+    .bet-amount-row input {
+      width: 80px;
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.1);
+      border-radius: 6px;
+      padding: 6px 10px;
+      color: #fff;
+      font-size: 13px;
+      outline: none;
+      text-align: center;
+    }
+    .bet-amount-row input:focus {
+      border-color: rgba(212,175,55,0.6);
+    }
+
+    /* 响应式 */
+    @media (max-width: 780px) {
+      .tech-info-btn { top: 10px; right: 16px; }
+      .tech-tooltip { top: 48px; right: 8px; width: 240px; }
+      .match-teams { flex-direction: column; gap: 12px; }
+      .match-card-footer { flex-direction: column; align-items: stretch; }
+      .bet-buttons { justify-content: stretch; }
+      .bet-btn { flex: 1; text-align: center; }
+    }
+  </style>
 </head>
 <body>
   <div class="shell">
@@ -15,28 +342,37 @@
       <a class="logo" href="index.html">worldcup betting</a>
       <div class="nav-links">
         <a href="index.html">glory</a>
+        <a href="data.html">数据</a>
+        <a href="bet.html" style="color:var(--gold);">竞猜</a>
         <a href="rank.html">排行榜</a>
         <a href="login.html">登录</a>
       </div>
       <span class="user-badge" data-user-badge>未登录</span>
     </nav>
 
+    <!-- ⓘ 技术信息按钮 -->
+    <button class="tech-info-btn" id="tech-info-btn" title="技术链路说明" aria-label="技术链路说明">ⓘ</button>
+    <div class="tech-tooltip" id="tech-tooltip">
+      <dl>
+        <dt>Gateway</dt><dd>localhost:9000</dd>
+        <dt>下注字段</dt><dd>betOn 1 / 2 / 0</dd>
+        <dt>结算链路</dt><dd>RabbitMQ + Redis</dd>
+        <dt>UserService</dt><dd>localhost:8001</dd>
+        <dt>MatchService</dt><dd>localhost:8002</dd>
+      </dl>
+    </div>
+
     <main class="page">
-      <section class="hero-copy" aria-labelledby="bet-title">
-        <div>
-          <p class="eyebrow">elo betting room</p>
-          <h1 id="bet-title">竞猜世界杯</h1>
-          <p>赛事来自 MatchService，胜率由 Elo 预测写入数据库。下注请求会经过 Gateway 鉴权，再进入 MatchService 和 UserService 扣减积分。</p>
+      <!-- 今日赛程时间线 -->
+      <section class="today-schedule" aria-label="今日赛程">
+        <div class="schedule-header">
+          <span class="schedule-title">TODAY · 今日赛事</span>
+          <div class="date-tabs" id="date-tabs"></div>
         </div>
-        <aside class="hero-panel" aria-label="演示链路">
-          <dl>
-            <dt>Gateway</dt><dd>localhost:9000</dd>
-            <dt>下注字段</dt><dd>betOn 1 / 2</dd>
-            <dt>结算链路</dt><dd>RabbitMQ + Redis</dd>
-          </dl>
-        </aside>
+        <div class="schedule-scroll" id="schedule-scroll"></div>
       </section>
 
+      <!-- 赛事列表标题 -->
       <section aria-label="赛事列表">
         <div class="toolbar">
           <p class="eyebrow">matches</p>
@@ -45,6 +381,7 @@
         <div class="match-grid" data-match-list></div>
       </section>
 
+      <!-- 我的下注记录 -->
       <section class="records" aria-labelledby="history-title">
         <div class="toolbar">
           <div>
@@ -72,6 +409,76 @@
     </main>
   </div>
 
+  <script src="./js/worldcup-flags.js?v=20260624-localflags"></script>
   <script type="module" src="./js/bet.js"></script>
+
+  <!-- ⓘ 按钮交互 -->
+  <script>
+    (function() {
+      const btn = document.getElementById('tech-info-btn');
+      const tip = document.getElementById('tech-tooltip');
+      if (!btn || !tip) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        tip.classList.toggle('show');
+      });
+      document.addEventListener('click', (e) => {
+        if (!tip.contains(e.target) && e.target !== btn) {
+          tip.classList.remove('show');
+        }
+      });
+    })();
+
+    // 今日赛程数据
+    const SCHEDULE_DATA = [
+      { date:"06/24", time:"16:00", teamA:"Mexico",  teamB:"Czech Republic", group:"A", city:"Mexico City",    win_a:0.52, draw:0.25, win_b:0.23 },
+      { date:"06/24", time:"16:00", teamA:"South Africa", teamB:"South Korea", group:"A", city:"Monterrey", win_a:0.28, draw:0.30, win_b:0.42 },
+      { date:"06/25", time:"19:00", teamA:"France",   teamB:"Iraq",     group:"I", city:"New York",     win_a:0.71, draw:0.18, win_b:0.11 },
+      { date:"06/25", time:"22:00", teamA:"Norway",   teamB:"Senegal",  group:"I", city:"Los Angeles",  win_a:0.38, draw:0.28, win_b:0.34 },
+      { date:"06/26", time:"16:00", teamA:"Brazil",   teamB:"Morocco",  group:"C", city:"Dallas",       win_a:0.58, draw:0.22, win_b:0.20 },
+      { date:"06/26", time:"19:00", teamA:"Argentina",teamB:"Algeria",  group:"J", city:"Miami",        win_a:0.62, draw:0.22, win_b:0.16 },
+      { date:"06/27", time:"19:00", teamA:"Germany",  teamB:"Ecuador",  group:"E", city:"Chicago",      win_a:0.64, draw:0.21, win_b:0.15 },
+      { date:"06/27", time:"22:00", teamA:"Spain",    teamB:"Uruguay",  group:"H", city:"Boston",       win_a:0.55, draw:0.25, win_b:0.20 },
+    ];
+
+    function renderScheduleCards(dateFilter) {
+      const container = document.getElementById('schedule-scroll');
+      if (!container) return;
+      const filtered = dateFilter
+        ? SCHEDULE_DATA.filter(s => s.date === dateFilter)
+        : SCHEDULE_DATA;
+      container.innerHTML = filtered.map(s => `
+        <div class="schedule-card">
+          <span class="sc-group">${s.group}组 · ${s.city}</span>
+          <div class="sc-teams">
+            ${teamDisplay(s.teamA)}<br>vs<br>${teamDisplay(s.teamB)}
+          </div>
+          <span class="sc-time">${s.date} ${s.time}</span>
+        </div>
+      `).join('');
+    }
+
+    function renderDateTabs() {
+      const container = document.getElementById('date-tabs');
+      if (!container) return;
+      const dates = [...new Set(SCHEDULE_DATA.map(s => s.date))];
+      container.innerHTML = dates.map((d, i) => `
+        <button class="date-tab${i === 0 ? ' active' : ''}" data-date="${d}">${d}</button>
+      `).join('');
+      container.querySelectorAll('.date-tab').forEach(tab => {
+        tab.addEventListener('click', () => {
+          container.querySelectorAll('.date-tab').forEach(t => t.classList.remove('active'));
+          tab.classList.add('active');
+          renderScheduleCards(tab.dataset.date);
+        });
+      });
+    }
+
+    // 初始化赛程
+    document.addEventListener('DOMContentLoaded', () => {
+      renderDateTabs();
+      renderScheduleCards(null);
+    });
+  </script>
 </body>
 </html>

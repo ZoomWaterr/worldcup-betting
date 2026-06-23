@@ -4,11 +4,9 @@ import {
   betStatusLabel,
   escapeHtml,
   formatDate,
-  formatPercent,
   requireLogin,
   showToast,
-  statusLabel,
-  toPercent
+  statusLabel
 } from './ui.js';
 
 const matchList = $('[data-match-list]');
@@ -17,11 +15,39 @@ const userBadge = $('[data-user-badge]');
 const refreshButton = $('[data-refresh]');
 const matchMap = new Map();
 
+// ===== 队伍→小组映射（用于卡片显示小组标签）=====
+const TEAM_GROUP = {
+  "Mexico":"A","South Africa":"A","South Korea":"A","Czech Republic":"A",
+  "Canada":"B","Switzerland":"B","Qatar":"B","Bosnia":"B",
+  "Brazil":"C","Morocco":"C","Scotland":"C","Haiti":"C",
+  "USA":"D","Paraguay":"D","Australia":"D","Turkey":"D",
+  "Germany":"E","Curacao":"E","Ivory Coast":"E","Ecuador":"E",
+  "Netherlands":"F","Japan":"F","Tunisia":"F","Sweden":"F",
+  "Belgium":"G","Egypt":"G","Iran":"G","New Zealand":"G",
+  "Spain":"H","Cape Verde":"H","Saudi Arabia":"H","Uruguay":"H",
+  "France":"I","Senegal":"I","Norway":"I","Iraq":"I",
+  "Argentina":"J","Algeria":"J","Austria":"J","Jordan":"J",
+  "Portugal":"K","Colombia":"K","Uzbekistan":"K","DR Congo":"K",
+  "England":"L","Croatia":"L","Ghana":"L","Panama":"L"
+};
+
+function getGroup(teamA, teamB) {
+  const g = TEAM_GROUP[teamA] || TEAM_GROUP[teamB];
+  return g ? `${g}组` : '';
+}
+
 function currentUserLabel() {
   const user = getCurrentUser();
   if (!user) return '未登录';
   const points = Number.isFinite(Number(user.points)) ? ` · ${user.points} 分` : '';
   return `${user.username || 'player'}${points}`;
+}
+
+function toPercent(val) {
+  if (val === null || val === undefined) return 0;
+  const n = Number(val);
+  if (!Number.isFinite(n)) return 0;
+  return Math.round(n * 100);
 }
 
 export function renderLoading() {
@@ -53,47 +79,95 @@ export function renderError(error) {
   `;
 }
 
-function drawPercent(match) {
-  const a = toPercent(match.aiPredictA);
-  const b = toPercent(match.aiPredictB);
-  return Math.max(0, 100 - a - b);
+function renderUpsetTag(winA, winB) {
+  const risk = typeof calcUpsetRisk === 'function' ? calcUpsetRisk(winA / 100, winB / 100) : null;
+  if (risk) {
+    return `<span class="upset-tag ${risk.level}">${risk.text}</span>`;
+  }
+  // fallback
+  const underdog = Math.min(winA, winB);
+  if (underdog > 35) return `<span class="upset-tag high">🔥 爆冷 ${underdog}%</span>`;
+  if (underdog > 20) return `<span class="upset-tag mid">⚡ 爆冷 ${underdog}%</span>`;
+  return `<span class="upset-tag low">稳定</span>`;
 }
 
 function renderMatch(match) {
   const a = toPercent(match.aiPredictA);
   const b = toPercent(match.aiPredictB);
-  const draw = drawPercent(match);
+  const draw = Math.max(0, 100 - a - b);
   const disabled = Number(match.status) !== 0;
+  const group = getGroup(match.teamA, match.teamB);
+  const cnA = typeof TEAM_CN !== 'undefined' ? (TEAM_CN[match.teamA] || match.teamA) : match.teamA;
+  const cnB = typeof TEAM_CN !== 'undefined' ? (TEAM_CN[match.teamB] || match.teamB) : match.teamB;
+  const matchDate = match.startTime ? formatDate(match.startTime) : 'TBD';
+  const confidence = Number(match.confidence || 0);
+  // 使用 SVG 图片渲染国旗（Windows 兼容）
+  const flagImgA = typeof flagImageUrl === 'function'
+    ? `<img class="team-display-flag" src="${flagImageUrl(match.teamA)}" alt="${typeof FLAGS !== 'undefined' ? FLAGS[match.teamA] || '🏳' : '🏳'}" style="width:32px;height:32px" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">`
+    : (typeof FLAGS !== 'undefined' ? FLAGS[match.teamA] : '🏳');
+  const flagImgB = typeof flagImageUrl === 'function'
+    ? `<img class="team-display-flag" src="${flagImageUrl(match.teamB)}" alt="${typeof FLAGS !== 'undefined' ? FLAGS[match.teamB] || '🏳' : '🏳'}" style="width:32px;height:32px" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">`
+    : (typeof FLAGS !== 'undefined' ? FLAGS[match.teamB] : '🏳');
 
   return `
     <article class="match-card" data-match-id="${match.id}">
-      <div class="match-card-top">
-        <p class="eyebrow">${escapeHtml(statusLabel(match.status))}</p>
-        <span>${escapeHtml(formatDate(match.startTime))}</span>
+
+      <!-- 顶部：组别信息 + 爆冷标签 -->
+      <div class="match-card-header">
+        <span class="group-tag">${escapeHtml(group || statusLabel(match.status))}</span>
+        ${renderUpsetTag(a, b)}
       </div>
-      <h2>${escapeHtml(match.title || `${match.teamA} vs ${match.teamB}`)}</h2>
-      <div class="teams">
-        <strong>${escapeHtml(match.teamA)}</strong>
-        <span>vs</span>
-        <strong>${escapeHtml(match.teamB)}</strong>
+
+      <!-- 中部：队伍对阵 -->
+      <div class="match-teams">
+        <div class="team-side">
+          <span class="team-flag">${flagImgA}</span>
+          <span class="team-name">${escapeHtml(cnA)}</span>
+          <span class="team-sub">主场</span>
+        </div>
+        <div class="match-center">
+          <span class="vs-text">VS</span>
+          <span class="match-time">${escapeHtml(matchDate)}</span>
+        </div>
+        <div class="team-side right">
+          <span class="team-flag">${flagImgB}</span>
+          <span class="team-name">${escapeHtml(cnB)}</span>
+          <span class="team-sub">客场</span>
+        </div>
       </div>
-      <div class="probability" aria-label="Elo probability">
-        <div class="probability-a" style="width:${a}%">${formatPercent(a)}</div>
-        <div class="probability-draw" style="width:${draw}%">${draw > 8 ? formatPercent(draw) : ''}</div>
-        <div class="probability-b" style="width:${b}%">${formatPercent(b)}</div>
+
+      <!-- 胜率条（动画入场）-->
+      <div class="odds-bar-container">
+        <div class="odds-segment win-a" style="width:0%" data-target="${a}%">
+          ${a >= 12 ? `<span class="odds-label">${a}%</span>` : ''}
+        </div>
+        <div class="odds-segment draw" style="width:0%" data-target="${draw}%">
+          ${draw >= 12 ? `<span class="odds-label">${draw}%</span>` : ''}
+        </div>
+        <div class="odds-segment win-b" style="width:0%" data-target="${b}%">
+          ${b >= 12 ? `<span class="odds-label">${b}%</span>` : ''}
+        </div>
       </div>
-      <div class="match-meta">
-        <span>置信度 ${Number(match.confidence || 0)}%</span>
-        <span>爆冷风险 ${escapeHtml(match.upsetRisk || 'low')}</span>
+      <div class="odds-labels-row">
+        <span>主胜</span><span>平局</span><span>客胜</span>
       </div>
-      <div class="bet-row">
-        <label>
-          <span>积分</span>
-          <input type="number" min="1" step="1" value="10" data-amount="${match.id}" ${disabled ? 'disabled' : ''}>
-        </label>
-        <button type="button" data-bet-a="${match.id}" ${disabled ? 'disabled' : ''}>投 ${escapeHtml(match.teamA)}</button>
-        <button type="button" data-bet-b="${match.id}" ${disabled ? 'disabled' : ''}>投 ${escapeHtml(match.teamB)}</button>
+
+      <!-- 积分输入 -->
+      <div class="bet-amount-row">
+        <label>积分</label>
+        <input type="number" min="1" step="1" value="10" data-amount="${match.id}" ${disabled ? 'disabled' : ''}>
       </div>
+
+      <!-- 底部：置信度 + 下注按钮 -->
+      <div class="match-card-footer">
+        <span class="confidence">置信度 ${confidence}% · ${match.upsetRisk || 'low'}</span>
+        <div class="bet-buttons">
+          <button class="bet-btn" data-bet-a="${match.id}" ${disabled ? 'disabled' : ''}>押主胜</button>
+          <button class="bet-btn" data-bet-draw="${match.id}" ${disabled ? 'disabled' : ''}>押平局</button>
+          <button class="bet-btn" data-bet-b="${match.id}" ${disabled ? 'disabled' : ''}>押客胜</button>
+        </div>
+      </div>
+
     </article>
   `;
 }
@@ -103,6 +177,9 @@ function bindBetButtons(matches) {
     const input = $(`[data-amount="${match.id}"]`);
     $(`[data-bet-a="${match.id}"]`)?.addEventListener('click', async () => {
       await submitBet(match, 1, input);
+    });
+    $(`[data-bet-draw="${match.id}"]`)?.addEventListener('click', async () => {
+      await submitBet(match, 0, input);
     });
     $(`[data-bet-b="${match.id}"]`)?.addEventListener('click', async () => {
       await submitBet(match, 2, input);
@@ -119,7 +196,8 @@ async function submitBet(match, betOn, input) {
     return;
   }
 
-  const team = betOn === 1 ? match.teamA : match.teamB;
+  const teamMap = { 1: match.teamA, 0: '平局', 2: match.teamB };
+  const team = teamMap[betOn] || match.teamB;
   try {
     input.disabled = true;
     await placeBet(match.id, betOn, amount);
@@ -141,6 +219,11 @@ function renderMatches(matches) {
   }
   matchList.innerHTML = matches.map(renderMatch).join('');
   bindBetButtons(matches);
+
+  // 胜率条动画入场
+  if (typeof animateOddsBars === 'function') {
+    requestAnimationFrame(() => animateOddsBars());
+  }
 }
 
 export async function renderHistory() {
@@ -162,7 +245,15 @@ export async function renderHistory() {
     }
     historyBody.innerHTML = records.map((record) => {
       const match = matchMap.get(Number(record.matchId));
-      const side = Number(record.betOn) === 1 ? match?.teamA || 'A 队' : match?.teamB || 'B 队';
+      const betOn = Number(record.betOn);
+      let side;
+      if (betOn === 0) {
+        side = '平局';
+      } else if (betOn === 1) {
+        side = match?.teamA || 'A 队';
+      } else {
+        side = match?.teamB || 'B 队';
+      }
       return `
         <tr>
           <td>${escapeHtml(match?.title || `赛事 #${record.matchId}`)}</td>

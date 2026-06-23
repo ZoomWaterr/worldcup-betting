@@ -14,8 +14,31 @@ const state = {
 
 const el = (id) => document.getElementById(id);
 
-function text(value, fallback = '--') {
-  return value === null || value === undefined || value === '' ? fallback : String(value);
+const text = (value) => value ?? '--';
+
+function flagKey(team) {
+  if (!team) return '';
+  if (team.sourceName && window.FLAGS?.[team.sourceName]) return team.sourceName;
+  if (team.nameEn && window.FLAGS?.[team.nameEn]) return team.nameEn;
+  if (team.name && window.FLAGS?.[team.name]) return team.name;
+  return Object.entries(window.TEAM_CN || {}).find(([, cn]) => cn === team.nameZh)?.[0] || '';
+}
+
+function teamName(team, size = 'normal') {
+  const key = flagKey(team);
+  if (key && typeof window.teamDisplay === 'function') {
+    return window.teamDisplay(key, size);
+  }
+  return `<span>${team?.nameZh || team?.name || key || '--'}</span>`;
+}
+
+function eloLabel(elo) {
+  if (elo >= 2000) return '世界顶级';
+  if (elo >= 1900) return '一流强队';
+  if (elo >= 1800) return '劲旅';
+  if (elo >= 1700) return '中游';
+  if (elo >= 1600) return '中下游';
+  return '弱队/黑马';
 }
 
 function riskLabel(value) {
@@ -26,8 +49,8 @@ function riskLabel(value) {
 
 function renderOverview(data) {
   el('wc-overview').innerHTML = `
-    <strong>${text(data.groups)} 组 / ${text(data.teams)} 队 / ${text(data.fixtures)} 场小组赛</strong>
-    <br>数据已落入 match_db 的 wc_* 资源表；历史特征来源 ${text(data.source)}。
+    <strong>${text(data.groups)} 个小组 · ${text(data.teams)} 支球队 · ${text(data.fixtures)} 场小组赛</strong>
+    <br>Elo 评分基于国际比赛历史数据，积分与赛果实时更新。
   `;
 }
 
@@ -51,8 +74,8 @@ function teamButton(team, darkHorseId) {
   const marker = team.teamId === darkHorseId ? 'is-darkhorse' : '';
   return `
     <button class="team-card ${marker}" data-team="${team.teamId}">
-      <strong>${team.nameZh}</strong>
-      <span>Elo ${team.eloRating} · 状态 ${team.adjustedFormScore}</span>
+      <strong>${teamName(team, 'large')}</strong>
+      <span title="Elo 实力评分：${eloLabel(team.eloRating)}">Elo ${team.eloRating} · 状态 ${team.adjustedFormScore}</span>
       <span>攻 ${team.attackScore} / 守 ${team.defenseScore}</span>
     </button>
   `;
@@ -71,15 +94,24 @@ function renderActiveGroup() {
       <div class="metric"><span>黑马观察</span><strong>${group.darkHorse.nameZh}</strong></div>
     </div>
     <div class="standing-table">
+      <div class="standing-row standing-header">
+        <span>#</span>
+        <span>球队</span>
+        <span>积分</span>
+        <span>场次</span>
+        <span class="optional-stat">胜/平/负</span>
+        <span class="optional-stat">净胜球</span>
+        <span>Elo</span>
+      </div>
       ${group.standings.map((row, index) => `
         <div class="standing-row">
           <strong>${index + 1}</strong>
-          <strong>${row.team.nameZh}</strong>
+          <strong>${teamName(row.team)}</strong>
           <span>${row.points}分</span>
           <span>${row.played}赛</span>
           <span class="optional-stat">${row.wins}/${row.draws}/${row.losses}</span>
           <span class="optional-stat">${row.goalDifference}</span>
-          <span>${row.team.eloRating}</span>
+          <span title="Elo 实力评分：${eloLabel(row.team.eloRating)}">${row.team.eloRating}</span>
         </div>
       `).join('')}
     </div>
@@ -91,13 +123,17 @@ function renderActiveGroup() {
   el('wc-fixtures').innerHTML = group.fixtures.map((fixture) => {
     const prediction = state.predictions.get(fixture.fixtureId);
     const recommended = prediction?.scoreScenarios?.find((scenario) => scenario.recommended);
+    const hasScore = fixture.status === 1 && fixture.homeScore !== null && fixture.awayScore !== null;
     return `
-      <div class="fixture-card">
-        <span>${fixture.matchDate} · ${fixture.city} · ${fixture.kickoffStatus}</span>
+      <div class="fixture-card${hasScore ? ' fixture-done' : ''}">
+        <span>${fixture.matchDate} · ${fixture.city} · ${fixture.kickoffStatus || 'TBD'}</span>
         <div class="fixture-teams">
-          <strong>${fixture.homeTeam.nameZh}</strong>
-          <span>vs</span>
-          <strong>${fixture.awayTeam.nameZh}</strong>
+          <strong>${teamName(fixture.homeTeam)}</strong>
+          ${hasScore
+            ? `<span class="fixture-score">${fixture.homeScore} - ${fixture.awayScore}</span>`
+            : `<span>vs</span>`
+          }
+          <strong>${teamName(fixture.awayTeam)}</strong>
         </div>
         <div class="fixture-actions">
           <span>爆冷 ${fixture.upsetRisk}% · ${riskLabel(fixture.upsetRisk)}</span>
@@ -137,11 +173,11 @@ async function loadTeam(teamId) {
   el('wc-team-detail').innerHTML = `
     <div class="detail-hero">
       <span>${detail.team.sourceName}</span>
-      <strong class="detail-name">${detail.team.nameZh}</strong>
+      <strong class="detail-name">${teamName(detail.team, 'large')}</strong>
       <span>最近 ${detail.feature.recentMatchesUsed} 场：${detail.feature.recentWins}胜 ${detail.feature.recentDraws}平 ${detail.feature.recentLosses}负</span>
     </div>
     <div class="detail-grid">
-      <div class="metric"><span>Elo</span><strong>${detail.team.eloRating}</strong></div>
+      <div class="metric"><span title="Elo 全球通用球队实力评分系统">Elo</span><strong title="${eloLabel(detail.team.eloRating)}">${detail.team.eloRating}</strong></div>
       <div class="metric"><span>状态</span><strong>${detail.team.adjustedFormScore}</strong></div>
       <div class="metric"><span>进攻</span><strong>${detail.team.attackScore}</strong></div>
       <div class="metric"><span>防守</span><strong>${detail.team.defenseScore}</strong></div>
@@ -150,7 +186,7 @@ async function loadTeam(teamId) {
       ${detail.fixtures.slice(0, 3).map((fixture) => `
         <div class="fixture-card">
           <span>${fixture.matchDate} · ${fixture.groupCode}组</span>
-          <div class="fixture-teams"><strong>${fixture.homeTeam.nameZh}</strong><span>vs</span><strong>${fixture.awayTeam.nameZh}</strong></div>
+          <div class="fixture-teams"><strong>${teamName(fixture.homeTeam)}</strong><span>vs</span><strong>${teamName(fixture.awayTeam)}</strong></div>
         </div>
       `).join('')}
     </div>
@@ -184,6 +220,7 @@ async function initWorldCupData() {
       await loadTeam(groups[0].teams[0].teamId);
     }
   } catch (error) {
+    console.error('World Cup data load failed', error);
     el('wc-overview').textContent = '世界杯数据服务暂不可用，请确认 Gateway 和 match-service 已启动。';
     el('wc-group-board').textContent = error.message || '加载失败';
   }
