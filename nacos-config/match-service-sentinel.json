@@ -1,0 +1,9 @@
+[
+  {
+    "resource": "placeBet",
+    "grade": 1,
+    "count": 5,
+    "controlBehavior": 0,
+    "strategy": 0
+  }
+]

@@ -1,0 +1,29 @@
+# ===========================================
+# Nacos 远端配置: gateway.yaml
+# Data ID: gateway.yaml
+# Group: DEFAULT_GROUP
+# ===========================================
+
+spring:
+  cloud:
+    gateway:
+      routes:
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/user/**
+        - id: match-service-match
+          uri: lb://match-service
+          predicates:
+            - Path=/match/**
+        - id: match-service-bet
+          uri: lb://match-service
+          predicates:
+            - Path=/bet/**
+  sleuth:
+    sampler:
+      probability: 1.0
+  zipkin:
+    base-url: http://localhost:9411
+    sender:
+      type: web

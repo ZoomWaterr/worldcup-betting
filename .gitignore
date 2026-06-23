@@ -1,0 +1,19 @@
+# --- runtime binaries ---
+.runtime/downloads/
+.runtime/erlang-27.3.4.13/
+.runtime/rabbitmq-4.3.2/
+.runtime/rabbitmq-base/
+.runtime/nacos-2.3.1/
+.runtime/logs/
+.runtime/*.log
+
+# --- Maven ---
+target/
+
+# --- IDE ---
+.idea/
+*.iml
+
+# --- OS ---
+.DS_Store
+Thumbs.db
