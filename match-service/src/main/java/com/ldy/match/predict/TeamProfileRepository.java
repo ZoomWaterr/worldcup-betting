@@ -14,82 +14,82 @@ public class TeamProfileRepository {
 
     static {
         // ===================== A组 =====================
-        put("Mexico",        "墨西哥",    1832, 0.55, 78, 85);
-        put("South Africa",  "南非",      1610, 0.50, 81, 79);
-        put("South Korea",   "韩国",      1793, 0.60, 85, 76);
-        put("Czech Republic","捷克",      1699, 0.55, 90, 68);
+        put("Mexico",        "墨西哥",    "A", 1832, 0.55, 78, 85);
+        put("South Africa",  "南非",      "A", 1610, 0.50, 81, 79);
+        put("South Korea",   "韩国",      "A", 1793, 0.60, 85, 76);
+        put("Czech Republic","捷克",      "A", 1699, 0.55, 90, 68);
 
         // ===================== B组 =====================
-        put("Canada",        "加拿大",    1762, 0.50, 80, 84);
-        put("Bosnia and Herzegovina", "波黑", 1594, 0.30, 78, 62);
-        put("Qatar",         "卡塔尔",    1582, 0.20, 70, 49);
-        put("Switzerland",   "瑞士",      1797, 0.40, 89, 68);
+        put("Canada",        "加拿大",    "B", 1762, 0.50, 80, 84);
+        put("Bosnia and Herzegovina", "波黑", "B", 1594, 0.30, 78, 62);
+        put("Qatar",         "卡塔尔",    "B", 1582, 0.20, 70, 49);
+        put("Switzerland",   "瑞士",      "B", 1797, 0.40, 89, 68);
 
         // ===================== C组 =====================
-        put("Brazil",        "巴西",      1911, 0.50, 83, 74);
-        put("Morocco",       "摩洛哥",    1847, 0.80, 88, 92);
-        put("Haiti",         "海地",      1627, 0.50, 92, 68);
-        put("Scotland",      "苏格兰",    1706, 0.45, 79, 66);
+        put("Brazil",        "巴西",      "C", 1911, 0.50, 83, 74);
+        put("Morocco",       "摩洛哥",    "C", 1847, 0.80, 88, 92);
+        put("Haiti",         "海地",      "C", 1627, 0.50, 92, 68);
+        put("Scotland",      "苏格兰",    "C", 1706, 0.45, 79, 66);
 
         // ===================== D组 =====================
-        put("United States", "美国",      1746, 0.50, 84, 60);
-        put("Paraguay",      "巴拉圭",    1764, 0.45, 72, 77);
-        put("Australia",     "澳大利亚",  1788, 0.55, 84, 80);
-        put("Turkey",        "土耳其",    1792, 0.65, 92, 68);
+        put("United States", "美国",      "D", 1746, 0.50, 84, 60);
+        put("Paraguay",      "巴拉圭",    "D", 1764, 0.45, 72, 77);
+        put("Australia",     "澳大利亚",  "D", 1788, 0.55, 84, 80);
+        put("Turkey",        "土耳其",    "D", 1792, 0.65, 92, 68);
 
         // ===================== E组 =====================
-        put("Germany",       "德国",      1864, 0.65, 100, 73);
-        put("Curaçao",       "库拉索",    1529, 0.45, 90, 72);
-        put("Ivory Coast",   "科特迪瓦",  1726, 0.65, 86, 87);
-        put("Ecuador",       "厄瓜多尔",  1846, 0.35, 64, 91);
+        put("Germany",       "德国",      "E", 1864, 0.65, 100, 73);
+        put("Curaçao",       "库拉索",    "E", 1529, 0.45, 90, 72);
+        put("Ivory Coast",   "科特迪瓦",  "E", 1726, 0.65, 86, 87);
+        put("Ecuador",       "厄瓜多尔",  "E", 1846, 0.35, 64, 91);
 
         // ===================== F组 =====================
-        put("Netherlands",   "荷兰",      1862, 0.45, 100, 73);
-        put("Japan",         "日本",      1855, 0.70, 100, 88);
-        put("Sweden",        "瑞典",      1690, 0.50, 89, 59);
-        put("Tunisia",       "突尼斯",    1689, 0.50, 87, 79);
+        put("Netherlands",   "荷兰",      "F", 1862, 0.45, 100, 73);
+        put("Japan",         "日本",      "F", 1855, 0.70, 100, 88);
+        put("Sweden",        "瑞典",      "F", 1690, 0.50, 89, 59);
+        put("Tunisia",       "突尼斯",    "F", 1689, 0.50, 87, 79);
 
         // ===================== G组 =====================
-        put("Belgium",       "比利时",    1832, 0.45, 100, 70);
-        put("Egypt",         "埃及",      1729, 0.50, 71, 82);
-        put("Iran",          "伊朗",      1809, 0.60, 85, 80);
-        put("New Zealand",   "新西兰",    1648, 0.45, 100, 69);
+        put("Belgium",       "比利时",    "G", 1832, 0.45, 100, 70);
+        put("Egypt",         "埃及",      "G", 1729, 0.50, 71, 82);
+        put("Iran",          "伊朗",      "G", 1809, 0.60, 85, 80);
+        put("New Zealand",   "新西兰",    "G", 1648, 0.45, 100, 69);
 
         // ===================== H组 =====================
-        put("Spain",         "西班牙",    1988, 0.65, 100, 74);
-        put("Cape Verde",    "佛得角",    1618, 0.40, 76, 74);
-        put("Saudi Arabia",  "沙特",      1642, 0.40, 70, 67);
-        put("Uruguay",       "乌拉圭",    1834, 0.25, 64, 79);
+        put("Spain",         "西班牙",    "H", 1988, 0.65, 100, 74);
+        put("Cape Verde",    "佛得角",    "H", 1618, 0.40, 76, 74);
+        put("Saudi Arabia",  "沙特",      "H", 1642, 0.40, 70, 67);
+        put("Uruguay",       "乌拉圭",    "H", 1834, 0.25, 64, 79);
 
         // ===================== I组 =====================
-        put("France",        "法国",      1945, 0.65, 94, 70);
-        put("Senegal",       "塞内加尔",  1802, 0.70, 96, 81);
-        put("Iraq",          "伊拉克",    1698, 0.50, 69, 74);
-        put("Norway",        "挪威",      1763, 0.70, 100, 76);
+        put("France",        "法国",      "I", 1945, 0.65, 94, 70);
+        put("Senegal",       "塞内加尔",  "I", 1802, 0.70, 96, 81);
+        put("Iraq",          "伊拉克",    "I", 1698, 0.50, 69, 74);
+        put("Norway",        "挪威",      "I", 1763, 0.70, 100, 76);
 
         // ===================== J组 =====================
-        put("Argentina",     "阿根廷",    1990, 0.70, 91, 86);
-        put("Algeria",       "阿尔及利亚", 1777, 0.70, 90, 85);
-        put("Austria",       "奥地利",    1748, 0.60, 96, 81);
-        put("Jordan",        "约旦",      1678, 0.40, 83, 64);
+        put("Argentina",     "阿根廷",    "J", 1990, 0.70, 91, 86);
+        put("Algeria",       "阿尔及利亚","J", 1777, 0.70, 90, 85);
+        put("Austria",       "奥地利",    "J", 1748, 0.60, 96, 81);
+        put("Jordan",        "约旦",      "J", 1678, 0.40, 83, 64);
 
         // ===================== K组 =====================
-        put("Portugal",      "葡萄牙",    1893, 0.55, 97, 74);
-        put("DR Congo",      "刚果(金)",  1664, 0.65, 76, 85);
-        put("Uzbekistan",    "乌兹别克斯坦", 1734, 0.45, 72, 82);
-        put("Colombia",      "哥伦比亚",  1877, 0.40, 86, 68);
+        put("Portugal",      "葡萄牙",    "K", 1893, 0.55, 97, 74);
+        put("DR Congo",      "刚果(金)",  "K", 1664, 0.65, 76, 85);
+        put("Uzbekistan",    "乌兹别克斯坦","K",1734, 0.45, 72, 82);
+        put("Colombia",      "哥伦比亚",  "K", 1877, 0.40, 86, 68);
 
         // ===================== L组 =====================
-        put("England",       "英格兰",    1890, 0.75, 98, 88);
-        put("Croatia",       "克罗地亚",  1840, 0.55, 92, 74);
-        put("Ghana",         "加纳",      1592, 0.30, 78, 72);
-        put("Panama",        "巴拿马",    1736, 0.55, 86, 73);
+        put("England",       "英格兰",    "L", 1890, 0.75, 98, 88);
+        put("Croatia",       "克罗地亚",  "L", 1840, 0.55, 92, 74);
+        put("Ghana",         "加纳",      "L", 1592, 0.30, 78, 72);
+        put("Panama",        "巴拿马",    "L", 1736, 0.55, 86, 73);
     }
 
-    private static void put(String en, String zh, double elo, double form, int attackScore, int defenseScore) {
+    private static void put(String en, String zh, String g, double elo, double form, int attackScore, int defenseScore) {
         double attIdx = clamp((attackScore - 60.0) / 40.0, 0.0, 1.0);
         double defIdx = clamp((defenseScore - 45.0) / 50.0, 0.0, 1.0);
-        TeamProfile p = new TeamProfile(en, elo, form, attIdx, defIdx);
+        TeamProfile p = new TeamProfile(en, elo, form, attIdx, defIdx, g);
         store.put(en.toLowerCase(), p);
         store.put(zh, p);
     }
@@ -156,6 +156,10 @@ public class TeamProfileRepository {
             }
         }
         return h;
+    }
+
+    public static String groupOf(TeamProfile p) {
+        return p.getGroup() != null ? p.getGroup() : "?";
     }
 
     private static double clamp(double v, double lo, double hi) {

@@ -3,6 +3,7 @@ package com.ldy.match.controller;
 import com.ldy.common.Result;
 import com.ldy.common.entity.BetRecord;
 import com.ldy.common.entity.Match;
+import com.ldy.match.predict.DarkHorseDetector;
 import com.ldy.match.predict.PredictionResult;
 import com.ldy.match.service.MatchService;
 import org.springframework.web.bind.annotation.*;
@@ -41,6 +42,11 @@ public class MatchController {
         String teamA = body.get("teamA");
         String teamB = body.get("teamB");
         return Result.success(matchService.predict(teamA, teamB));
+    }
+
+    @GetMapping("/match/dark-horses")
+    public Result<List<com.ldy.match.predict.DarkHorseDetector.DarkHorseEntry>> darkHorses() {
+        return Result.success(com.ldy.match.predict.DarkHorseDetector.detect());
     }
 
     @PostMapping("/match/settle/{matchId}")
