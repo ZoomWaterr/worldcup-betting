@@ -4,6 +4,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ldy.match.client.UserServiceClient;
 import com.ldy.match.common.SettleMessage;
 import com.ldy.match.config.RabbitMqConfig;
+import com.ldy.match.predict.EloPredictor;
+import com.ldy.match.predict.PredictionResult;
+import com.ldy.match.repository.MatchMapper;
 import com.ldy.common.entity.BetRecord;
 import com.ldy.match.repository.BetRecordMapper;
 import org.springframework.amqp.rabbit.annotation.RabbitListener;
@@ -21,6 +24,9 @@ public class SettleConsumer {
     private BetRecordMapper betRecordMapper;
 
     @Resource
+    private MatchMapper matchMapper2;
+
+    @Resource
     private UserServiceClient userServiceClient;
 
     @RabbitListener(queues = RabbitMqConfig.QUEUE)
@@ -28,13 +34,44 @@ public class SettleConsumer {
         Long matchId = msg.getMatchId();
         Integer winner = msg.getWinner();
 
-        List<BetRecord> winners = betRecordMapper.selectList(
-                new LambdaQueryWrapper<BetRecord>()
-                        .eq(BetRecord::getMatchId, matchId)
-                        .eq(BetRecord::getBetOn, winner)
-                        .eq(BetRecord::getStatus, 0));
+        // load match to get team names for dynamic odds calc
+        com.ldy.common.entity.Match match = matchMapper2 != null
+                ? matchMapper2.selectById(matchId) : null;
+        String teamA = match != null ? match.getTeamA() : null;
+        String teamB = match != null ? match.getTeamB() : null;
+
+        // dynamic odds: 1 / prob * 0.9 margin
+        double oddsWinA = 1.8, oddsWinB = 1.8, oddsDraw = 3.0;
+
+        if (teamA != null && teamB != null) {
+            PredictionResult p = EloPredictor.predict(teamA, teamB);
+            oddsWinA = Math.max(1.1, Math.round(1.0 / p.getWinA() * 0.9 * 100.0) / 100.0);
+            oddsWinB = Math.max(1.1, Math.round(1.0 / p.getWinB() * 0.9 * 100.0) / 100.0);
+            oddsDraw = Math.max(1.1, Math.round(1.0 / p.getDraw() * 0.9 * 100.0) / 100.0);
+        }
+
+        List<BetRecord> winners;
+        double rewardMultiplier;
+
+        if (winner == 0) {
+            // draw
+            winners = betRecordMapper.selectList(
+                    new LambdaQueryWrapper<BetRecord>()
+                            .eq(BetRecord::getMatchId, matchId)
+                            .eq(BetRecord::getBetOn, 0)
+                            .eq(BetRecord::getStatus, 0));
+            rewardMultiplier = oddsDraw;
+        } else {
+            winners = betRecordMapper.selectList(
+                    new LambdaQueryWrapper<BetRecord>()
+                            .eq(BetRecord::getMatchId, matchId)
+                            .eq(BetRecord::getBetOn, winner)
+                            .eq(BetRecord::getStatus, 0));
+            rewardMultiplier = winner == 1 ? oddsWinA : oddsWinB;
+        }
+
         for (BetRecord r : winners) {
-            int reward = (int) (r.getAmount() * 1.8);
+            int reward = (int) (r.getAmount() * rewardMultiplier);
             r.setStatus(1);
             r.setReward(reward);
             betRecordMapper.updateById(r);

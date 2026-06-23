@@ -52,8 +52,8 @@ public class MatchController {
     @PostMapping("/match/settle/{matchId}")
     public Result<String> settleMatch(@PathVariable Long matchId, @RequestBody Map<String, Integer> body) {
         Integer winner = body.get("winner");
-        if (winner == null || (winner != 1 && winner != 2)) {
-            return Result.error("winner 必须为 1 或 2");
+        if (winner == null || (winner != 0 && winner != 1 && winner != 2)) {
+            return Result.error("winner 必须为 0(平局)、1(A赢) 或 2(B赢)");
         }
         matchService.settleMatch(matchId, winner);
         return Result.success("开奖成功");
