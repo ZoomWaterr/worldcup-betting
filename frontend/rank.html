@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>排行榜 | 世界杯竞猜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+  <div class="shell">
+    <nav class="site-nav" aria-label="Primary">
+      <a class="logo" href="index.html">worldcup betting</a>
+      <div class="nav-links">
+        <a href="index.html">glory</a>
+        <a href="bet.html">竞猜</a>
+        <a href="login.html">登录</a>
+      </div>
+    </nav>
+
+    <main class="page">
+      <section class="hero-copy" aria-labelledby="rank-title">
+        <div>
+          <p class="eyebrow">redis leaderboard</p>
+          <h1 id="rank-title">积分榜</h1>
+          <p>榜单每 5 秒刷新一次。开奖后 RabbitMQ 消费更新积分，Redis ZSet 排名变化会用位置动画表现出来。</p>
+        </div>
+        <aside class="hero-panel" aria-label="榜单说明">
+          <dl>
+            <dt>数据源</dt><dd>GET /user/rank</dd>
+            <dt>刷新</dt><dd>5 秒</dd>
+            <dt>动画</dt><dd>FLIP movement</dd>
+          </dl>
+        </aside>
+      </section>
+
+      <section aria-label="积分排行榜">
+        <div class="rank-list" data-rank-list></div>
+        <div class="my-rank" data-my-rank>未登录，登录后显示你的排名。</div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./js/rank.js"></script>
+</body>
+</html>

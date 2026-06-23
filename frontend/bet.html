@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>竞猜 | 世界杯竞猜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+  <div class="shell">
+    <nav class="site-nav" aria-label="Primary">
+      <a class="logo" href="index.html">worldcup betting</a>
+      <div class="nav-links">
+        <a href="index.html">glory</a>
+        <a href="rank.html">排行榜</a>
+        <a href="login.html">登录</a>
+      </div>
+      <span class="user-badge" data-user-badge>未登录</span>
+    </nav>
+
+    <main class="page">
+      <section class="hero-copy" aria-labelledby="bet-title">
+        <div>
+          <p class="eyebrow">elo betting room</p>
+          <h1 id="bet-title">竞猜世界杯</h1>
+          <p>赛事来自 MatchService，胜率由 Elo 预测写入数据库。下注请求会经过 Gateway 鉴权，再进入 MatchService 和 UserService 扣减积分。</p>
+        </div>
+        <aside class="hero-panel" aria-label="演示链路">
+          <dl>
+            <dt>Gateway</dt><dd>localhost:9000</dd>
+            <dt>下注字段</dt><dd>betOn 1 / 2</dd>
+            <dt>结算链路</dt><dd>RabbitMQ + Redis</dd>
+          </dl>
+        </aside>
+      </section>
+
+      <section aria-label="赛事列表">
+        <div class="toolbar">
+          <p class="eyebrow">matches</p>
+          <button class="button button-secondary" type="button" data-refresh>刷新赛事</button>
+        </div>
+        <div class="match-grid" data-match-list></div>
+      </section>
+
+      <section class="records" aria-labelledby="history-title">
+        <div class="toolbar">
+          <div>
+            <p class="eyebrow">my records</p>
+            <h2 id="history-title">我的下注记录</h2>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr>
+                <th>赛事</th>
+                <th>投注方</th>
+                <th>金额</th>
+                <th>状态</th>
+                <th>奖励</th>
+              </tr>
+            </thead>
+            <tbody data-history-body>
+              <tr><td colspan="5">正在读取记录。</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./js/bet.js"></script>
+</body>
+</html>

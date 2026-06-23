@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>登录 | 世界杯竞猜</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles/app.css">
+</head>
+<body>
+  <div class="shell">
+    <nav class="site-nav" aria-label="Primary">
+      <a class="logo" href="index.html">worldcup betting</a>
+      <div class="nav-links">
+        <a href="index.html">glory</a>
+        <a href="bet.html">竞猜</a>
+        <a href="rank.html">排行榜</a>
+      </div>
+    </nav>
+
+    <main class="page page-narrow">
+      <section class="auth-card" aria-labelledby="auth-title">
+        <p class="eyebrow">gateway auth</p>
+        <h1 id="auth-title" data-auth-title>登录竞猜席位</h1>
+        <p data-auth-subtitle>进入赛事大厅，使用积分下注并查看你的排名。</p>
+
+        <div class="tabs" role="tablist" aria-label="登录或注册">
+          <button class="tab is-active" type="button" data-auth-tab="login">登录</button>
+          <button class="tab" type="button" data-auth-tab="register">注册</button>
+        </div>
+
+        <form class="form-grid" data-auth-form>
+          <input type="hidden" data-mode value="login">
+          <label for="username">
+            <span>用户名</span>
+            <input id="username" name="username" autocomplete="username" placeholder="user_france" required>
+          </label>
+          <label for="password">
+            <span>密码</span>
+            <input id="password" name="password" type="password" autocomplete="current-password" placeholder="123456" required>
+          </label>
+          <button class="button" type="submit" data-auth-submit>登录</button>
+          <p class="message" data-auth-message aria-live="polite"></p>
+        </form>
+
+        <button class="button button-secondary" type="button" data-logout>清除本地登录状态</button>
+      </section>
+    </main>
+  </div>
+
+  <script type="module" src="./js/login.js"></script>
+</body>
+</html>

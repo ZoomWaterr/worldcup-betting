@@ -1,0 +1,8 @@
+{
+  "name": "worldcup-betting-frontend",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test tests/static-contract.test.mjs"
+  }
+}
