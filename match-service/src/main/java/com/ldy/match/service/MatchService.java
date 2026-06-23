@@ -54,7 +54,7 @@ public class MatchService {
         m.setAiPredictA(BigDecimal.valueOf(p.getWinA()));
         m.setAiPredictB(BigDecimal.valueOf(p.getWinB()));
         m.setConfidence(p.getConfidence());
-        m.setUpsetRisk(p.getUpsetRisk());
+        m.setUpsetRisk(String.valueOf(p.getUpsetRisk()));
         m.setStatus(0);
         m.setStartTime(startTime);
         matchMapper.insert(m);
