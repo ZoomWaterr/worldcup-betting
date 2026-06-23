@@ -92,5 +92,10 @@ public class SettleConsumer {
             r.setReward(0);
             betRecordMapper.updateById(r);
         }
+
+        // ---- Elo update after settlement ----
+        if (match != null && teamA != null && teamB != null) {
+            EloPredictor.updateElo(teamA, teamB, winner);
+        }
     }
 }

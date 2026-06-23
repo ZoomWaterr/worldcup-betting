@@ -138,4 +138,24 @@ public class EloPredictor {
     static double round2(double v) {
         return Math.round(v * 100.0) / 100.0;
     }
+
+    /* ---- Elo learning update ---- */
+
+    private static final double K_FACTOR = 22.0;
+
+    /**
+     * Update Elo ratings after a match is settled.
+     * K=22, tournament importance multiplier = 1.0 for group stage (default).
+     */
+    public static void updateElo(String teamAName, String teamBName, Integer winner) {
+        TeamProfile a = TeamProfileRepository.getOrDefault(teamAName);
+        TeamProfile b = TeamProfileRepository.getOrDefault(teamBName);
+
+        double expectedA = logistic(a.getEloRating() - b.getEloRating());
+        double actualA = winner == 1 ? 1.0 : (winner == 0 ? 0.5 : 0.0);
+
+        double delta = K_FACTOR * (actualA - expectedA);
+        a.setEloRating(a.getEloRating() + delta);
+        b.setEloRating(b.getEloRating() - delta);
+    }
 }
