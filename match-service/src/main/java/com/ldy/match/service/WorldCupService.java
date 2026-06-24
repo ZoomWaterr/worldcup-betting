@@ -2,12 +2,15 @@ package com.ldy.match.service;
 
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.ldy.common.entity.*;
+import com.ldy.match.common.LiveEvent;
+import com.ldy.match.config.RabbitMqConfig;
 import com.ldy.match.predict.EloPredictor;
 import com.ldy.match.predict.HeadToHead;
 import com.ldy.match.predict.PredictionResult;
 import com.ldy.match.predict.TeamProfile;
 import com.ldy.match.repository.*;
 import com.ldy.match.vo.*;
+import org.springframework.amqp.rabbit.core.RabbitTemplate;
 import org.springframework.stereotype.Service;
 
 import javax.annotation.Resource;
@@ -31,6 +34,9 @@ public class WorldCupService {
     private WcGroupStandingMapper standingMapper;
     @Resource
     private WcHeadToHeadMapper headToHeadMapper;
+
+    @Resource
+    private RabbitTemplate rabbitTemplate;
 
     public Map<String, Object> overview() {
         Map<String, Object> data = new LinkedHashMap<>();
@@ -156,6 +162,107 @@ public class WorldCupService {
         return result;
     }
 
+    // ========== 比分更新 + 积分榜自动重算 ==========
+
+    public Map<String, Object> updateFixtureScore(String fixtureId, int homeScore, int awayScore) {
+        WcFixture fixture = fixtureMapper.selectById(fixtureId);
+        if (fixture == null) throw new IllegalArgumentException("赛程不存在: " + fixtureId);
+
+        fixture.setHomeScore(homeScore);
+        fixture.setAwayScore(awayScore);
+        fixture.setStatus(1);
+        fixtureMapper.updateById(fixture);
+
+        // 重算该小组积分榜
+        recalcStandings(fixture.getGroupCode());
+
+        // 更新 ELO
+        WcTeam home = teamMapper.selectById(fixture.getHomeTeamId());
+        WcTeam away = teamMapper.selectById(fixture.getAwayTeamId());
+        if (home != null && away != null) {
+            int winner = homeScore > awayScore ? 1 : (awayScore > homeScore ? 2 : 0);
+            updateEloRatings(home, away, winner);
+        }
+
+        // SSE 推送
+        Map<String, Object> payload = new LinkedHashMap<>();
+        payload.put("fixtureId", fixtureId);
+        payload.put("homeScore", homeScore);
+        payload.put("awayScore", awayScore);
+        payload.put("groupCode", fixture.getGroupCode());
+        LiveEvent live = new LiveEvent("MATCH_UPDATED", payload);
+        rabbitTemplate.convertAndSend(RabbitMqConfig.FANOUT_EXCHANGE, "", live);
+
+        return payload;
+    }
+
+    private void recalcStandings(String groupCode) {
+        // 删除旧积分榜
+        standingMapper.delete(new LambdaQueryWrapper<WcGroupStanding>()
+                .eq(WcGroupStanding::getGroupCode, groupCode));
+
+        // 取该组全部已完成比赛 (status=1)
+        List<WcFixture> finished = fixtureMapper.selectList(new LambdaQueryWrapper<WcFixture>()
+                .eq(WcFixture::getGroupCode, groupCode)
+                .eq(WcFixture::getStatus, 1));
+
+        // teamId → standing
+        Map<String, WcGroupStanding> map = new LinkedHashMap<>();
+        for (WcFixture f : finished) {
+            map.computeIfAbsent(f.getHomeTeamId(), tid -> newStanding(groupCode, tid));
+            map.computeIfAbsent(f.getAwayTeamId(), tid -> newStanding(groupCode, tid));
+            WcGroupStanding hs = map.get(f.getHomeTeamId());
+            WcGroupStanding as = map.get(f.getAwayTeamId());
+            int hg = f.getHomeScore() != null ? f.getHomeScore() : 0;
+            int ag = f.getAwayScore() != null ? f.getAwayScore() : 0;
+            hs.setPlayed(hs.getPlayed() + 1);
+            as.setPlayed(as.getPlayed() + 1);
+            hs.setGoalsFor(hs.getGoalsFor() + hg);
+            hs.setGoalsAgainst(hs.getGoalsAgainst() + ag);
+            as.setGoalsFor(as.getGoalsFor() + ag);
+            as.setGoalsAgainst(as.getGoalsAgainst() + hg);
+            if (hg > ag) {
+                hs.setWins(hs.getWins() + 1);
+                as.setLosses(as.getLosses() + 1);
+                hs.setPoints(hs.getPoints() + 3);
+            } else if (ag > hg) {
+                as.setWins(as.getWins() + 1);
+                hs.setLosses(hs.getLosses() + 1);
+                as.setPoints(as.getPoints() + 3);
+            } else {
+                hs.setDraws(hs.getDraws() + 1);
+                as.setDraws(as.getDraws() + 1);
+                hs.setPoints(hs.getPoints() + 1);
+                as.setPoints(as.getPoints() + 1);
+            }
+        }
+
+        // 确保所有4队都有记录（未比赛的也插入0数据）
+        List<WcTeam> groupTeams = teamMapper.selectList(new LambdaQueryWrapper<WcTeam>()
+                .eq(WcTeam::getGroupCode, groupCode));
+        for (WcTeam t : groupTeams) {
+            map.computeIfAbsent(t.getTeamId(), tid -> newStanding(groupCode, tid));
+        }
+
+        for (WcGroupStanding s : map.values()) {
+            standingMapper.insert(s);
+        }
+    }
+
+    private WcGroupStanding newStanding(String groupCode, String teamId) {
+        WcGroupStanding s = new WcGroupStanding();
+        s.setGroupCode(groupCode);
+        s.setTeamId(teamId);
+        s.setPlayed(0);
+        s.setWins(0);
+        s.setDraws(0);
+        s.setLosses(0);
+        s.setGoalsFor(0);
+        s.setGoalsAgainst(0);
+        s.setPoints(0);
+        return s;
+    }
+
     public Map<String, Object> bracket() {
         Map<String, Object> data = new LinkedHashMap<>();
         data.put("status", "seeded");
@@ -192,6 +299,44 @@ public class WorldCupService {
     private Map<String, WcTeamFeature> featuresByTeamId() {
         return featureMapper.selectList(null).stream()
                 .collect(Collectors.toMap(WcTeamFeature::getTeamId, Function.identity(), (a, b) -> a));
+    }
+
+    private void updateEloRatings(WcTeam home, WcTeam away, int winner) {
+        WcTeamFeature homeFeature = requireFeature(home);
+        WcTeamFeature awayFeature = requireFeature(away);
+
+        int homeElo = homeFeature.getEloRating();
+        int awayElo = awayFeature.getEloRating();
+        double expectedHome = 1.0 / (1.0 + Math.pow(10.0, -(homeElo - awayElo) / 400.0));
+        double actualHome = winner == 1 ? 1.0 : (winner == 0 ? 0.5 : 0.0);
+        int delta = (int) Math.round(22.0 * (actualHome - expectedHome));
+
+        homeFeature.setEloRating(homeElo + delta);
+        awayFeature.setEloRating(awayElo - delta);
+        featureMapper.updateById(homeFeature);
+        featureMapper.updateById(awayFeature);
+    }
+
+    private WcTeamFeature requireFeature(WcTeam team) {
+        WcTeamFeature feature = featureMapper.selectById(team.getTeamId());
+        if (feature != null) {
+            return feature;
+        }
+
+        WcTeamFeature fallback = new WcTeamFeature();
+        fallback.setTeamId(team.getTeamId());
+        fallback.setMatchesAvailable(0);
+        fallback.setRecentMatchesUsed(0);
+        fallback.setEloRating(team.getSeedElo() != null ? team.getSeedElo() : 1700);
+        fallback.setFormScore(55);
+        fallback.setAdjustedFormScore(55);
+        fallback.setAttackScore(75);
+        fallback.setDefenseScore(75);
+        fallback.setRecentWins(0);
+        fallback.setRecentDraws(0);
+        fallback.setRecentLosses(0);
+        featureMapper.insert(fallback);
+        return fallback;
     }
 
     private WcTeam requireTeam(String teamId) {

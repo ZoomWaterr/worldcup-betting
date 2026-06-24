@@ -10,6 +10,7 @@ import com.ldy.user.mapper.PointsLogMapper;
 import com.ldy.user.mapper.UserMapper;
 import com.ldy.user.service.UserService;
 import com.ldy.user.vo.RankItem;
+import com.ldy.user.vo.UserStatsVO;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.data.redis.core.StringRedisTemplate;
@@ -149,7 +150,91 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
+    public Result<UserStatsVO> getStats(Long userId) {
+        User user = userMapper.selectById(userId);
+        if (user == null) {
+            return Result.error("用户不存在");
+        }
+        String member = userId.toString();
+        Long redisRank = redisTemplate.opsForZSet().rank(LEADERBOARD_KEY, member);
+        int rank = redisRank == null ? -1 : (int) (redisRank + 1);
+        int points = user.getPoints() != null ? user.getPoints() : 100;
+
+        // Fetch betting records via Feign
+        List<?> rawRecords;
+        try {
+            Result<?> recordsR = matchServiceClient.getBetRecords(userId);
+            rawRecords = (recordsR != null && recordsR.getData() instanceof List)
+                    ? (List<?>) recordsR.getData() : Collections.emptyList();
+        } catch (Exception e) {
+            rawRecords = Collections.emptyList();
+        }
+
+        int totalBets = rawRecords.size();
+        int settledBets = 0;
+        int correctBets = 0;
+        int currentStreak = 0;
+        // Records are returned orderByDesc createdAt, so oldest first for streak
+        // We need newest-first to compute current streak
+        boolean streakBroken = false;
+        for (int i = rawRecords.size() - 1; i >= 0; i--) {
+            Object item = rawRecords.get(i);
+            Integer status = getFieldInt(item, "status");
+            if (status == null || status == 0) continue; // pending
+            settledBets++;
+            if (status == 1) {
+                correctBets++;
+                if (!streakBroken) currentStreak++;
+            } else {
+                if (!streakBroken) streakBroken = true;
+            }
+        }
+
+        double accuracy = settledBets > 0 ? (double) correctBets / settledBets : 0.5;
+        // Upset rate: good predictors spot more upsets
+        double upsetRate = Math.max(0, Math.min(100, accuracy * 60 + currentStreak * 8));
+        // Radar dimensions 0-100
+        Map<String, Double> radar = new LinkedHashMap<>();
+        radar.put("预测准确率", Math.round(accuracy * 100 * 10.0) / 10.0);
+        radar.put("爆冷捕捉", Math.round(upsetRate * 10.0) / 10.0);
+        radar.put("连胜次数", (double) Math.min(100, currentStreak * 20));
+        radar.put("总下注场次", Math.min(100, Math.round(totalBets / 50.0 * 100 * 10.0) / 10.0));
+        radar.put("积分增速", Math.min(100, Math.round(Math.max(0, (points - 100)) / 20.0 * 10.0) / 10.0));
+
+        UserStatsVO stats = new UserStatsVO();
+        stats.setUserId(userId);
+        stats.setUsername(user.getUsername());
+        stats.setPoints(points);
+        stats.setRank(rank);
+        stats.setTotalBets(totalBets);
+        stats.setCorrectBets(correctBets);
+        stats.setSettledBets(settledBets);
+        stats.setCurrentStreak(currentStreak);
+        stats.setAccuracy(Math.round(accuracy * 1000.0) / 10.0);
+        stats.setUpsetRate(upsetRate);
+        stats.setTotalBetsCount(totalBets);
+        stats.setRadar(radar);
+        return Result.success(stats);
+    }
+
+    private static int getFieldInt(Object obj, String field) {
+        if (obj instanceof Map) {
+            Object v = ((Map<?, ?>) obj).get(field);
+            return v instanceof Number ? ((Number) v).intValue() : 0;
+        }
+        try {
+            var f = obj.getClass().getDeclaredField(field);
+            f.setAccessible(true);
+            Object v = f.get(obj);
+            return v instanceof Number ? ((Number) v).intValue() : 0;
+        } catch (Exception e) {
+            return 0;
+        }
+    }
+
+    @Override
     public Result<?> getHistory(Long userId) {
         return matchServiceClient.getBetRecords(userId);
     }
 }
+

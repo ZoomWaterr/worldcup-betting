@@ -30,6 +30,13 @@ public class UserController {
         return userService.getRank();
     }
 
+    @GetMapping("/stats")
+    public Result<?> getStats() {
+        Long userId = com.ldy.common.context.UserContext.get();
+        if (userId == null) return com.ldy.common.Result.error(401, "请先登录");
+        return userService.getStats(userId);
+    }
+
     @PutMapping("/points/add")
     public Result<?> addPoints(@RequestBody Map<String, Object> body) {
         Long userId = Long.valueOf(body.get("userId").toString());

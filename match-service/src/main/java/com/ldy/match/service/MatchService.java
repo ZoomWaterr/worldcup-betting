@@ -6,6 +6,7 @@ import com.ldy.common.entity.BetRecord;
 import com.ldy.common.entity.Match;
 import com.ldy.match.client.UserServiceClient;
 import com.ldy.match.common.SettleMessage;
+import com.ldy.match.common.LiveEvent;
 import com.ldy.match.config.RabbitMqConfig;
 import com.ldy.match.predict.EloPredictor;
 import com.ldy.match.predict.PredictionResult;
@@ -97,6 +98,11 @@ public class MatchService {
         SettleMessage msg = new SettleMessage(matchId, winner);
         rabbitTemplate.convertAndSend(RabbitMqConfig.EXCHANGE, RabbitMqConfig.ROUTING_KEY, msg);
 
+        // Broadcast live event
+        LiveEvent live = new LiveEvent("MATCH_UPDATED",
+                Map.of("matchId", matchId, "winner", winner, "status", 1));
+        rabbitTemplate.convertAndSend(RabbitMqConfig.FANOUT_EXCHANGE, "", live);
+
         redisTemplate.delete("match:list");
     }
 
@@ -133,6 +139,11 @@ public class MatchService {
         record.setStatus(0);
         record.setReward(0);
         betRecordMapper.insert(record);
+
+        // Broadcast live event
+        LiveEvent live = new LiveEvent("BET_PLACED",
+                Map.of("matchId", matchId, "betOn", betOn, "amount", amount));
+        rabbitTemplate.convertAndSend(RabbitMqConfig.FANOUT_EXCHANGE, "", live);
 
         return Result.success("下注成功");
     }

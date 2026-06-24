@@ -16,6 +16,25 @@ public class RabbitMqConfig {
     public static final String QUEUE = "settle.queue";
     public static final String ROUTING_KEY = "match.settle";
 
+    // Live SSE fanout
+    public static final String FANOUT_EXCHANGE = "worldcup.fanout";
+    public static final String LIVE_QUEUE = "live.queue";
+
+    @Bean
+    public TopicExchange worldcupFanoutExchange() {
+        return new TopicExchange(FANOUT_EXCHANGE);
+    }
+
+    @Bean
+    public Queue liveQueue() {
+        return new Queue(LIVE_QUEUE, true);
+    }
+
+    @Bean
+    public Binding liveBinding() {
+        return BindingBuilder.bind(liveQueue()).to(worldcupFanoutExchange()).with("#");
+    }
+
     @Bean
     public TopicExchange worldcupExchange() {
         return new TopicExchange(EXCHANGE);

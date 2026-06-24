@@ -18,6 +18,10 @@ spring:
     sampler:
       probability: 1.0
 
+score:
+  fetch:
+    interval-ms: 60000  # 赛期 1 分钟拉取一次
+
 mybatis-plus:
   configuration:
     map-underscore-to-camel-case: true

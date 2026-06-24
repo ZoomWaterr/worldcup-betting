@@ -10,6 +10,12 @@
 # --- Maven ---
 target/
 
+# --- Frontend generated files ---
+frontend/node_modules/
+frontend/dist/
+frontend/.runtime/
+frontend/.claude/
+
 # --- IDE ---
 .idea/
 *.iml

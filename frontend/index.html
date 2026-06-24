@@ -6,16 +6,27 @@
 <title>worldcup 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Noto+Sans+SC:wght@400;500&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { overflow-x: hidden; scroll-behavior: auto; }
-body { font-family: 'Readex Pro', system-ui, -apple-system, sans-serif; background: #010101; color: #fff; -webkit-font-smoothing: antialiased; }
+body { font-family: 'Noto Sans SC', 'Readex Pro', system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #fff; -webkit-font-smoothing: antialiased; }
 
 :root {
-  --gold: #ffffff;
-  --gold-glow: rgba(255, 255, 255, 0.15);
+  --gold: #FFD700;
+  --gold-glow: rgba(255, 215, 0, 0.25);
   --malachite: #005a36;
+}
+
+h1, h2, .hero-title {
+  font-family: 'Oswald', 'Montserrat', sans-serif;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+}
+
+.eloz, .metric-number, .score-number, .rank-num, .loader-percentage {
+  font-family: 'Oswald', 'JetBrains Mono', monospace;
+  font-variant-numeric: tabular-nums;
 }
 
 .fixed { position: fixed; }
@@ -299,8 +310,25 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
 #section-three .inner.visible { opacity: 1; transform: translateY(0); filter: blur(0); }
 #section-three .inner p { color: #d1d5db; font-size: 1rem; margin-bottom: 0.75rem; text-transform: lowercase; }
 #section-three .inner h2 { font-size: clamp(2rem, 6.5vw, 4.6rem); font-weight: 700; text-transform: lowercase; letter-spacing: -0.04em; }
-#section-three .final-cta { margin-top: 1.5rem; color: #fff; border: 1px solid rgba(255,255,255,0.35); padding: 0.85rem 1.2rem; text-decoration: none; text-transform: lowercase; transition: transform 0.2s, border-color 0.2s, background 0.2s; }
-#section-three .final-cta:hover { background: rgba(255,255,255,0.1); border-color: rgba(255,255,255,0.8); transform: translateY(-2px); }
+#section-three .final-cta {
+  display: inline-flex; align-items: center; gap: 0.75rem;
+  background: transparent;
+  color: #fff;
+  border: 1px solid rgba(255, 255, 255, 0.35);
+  border-radius: 2rem;
+  padding: 0.875rem 2.25rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  text-decoration: none;
+  transition: background 0.3s, border-color 0.3s, transform 0.2s;
+  text-transform: lowercase;
+  margin-top: 1.5rem;
+}
+#section-three .final-cta:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 255, 255, 0.8);
+  transform: translateY(-2px);
+}
 
 /* Content wrapper */
 #content { position: relative; z-index: 2; }
@@ -427,142 +455,6 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
   }
   #section-three { padding-bottom: 5rem; }
 }
-
-/* ===== GLORY PAGE：12组积分榜 ===== */
-.glory-page {
-  position: relative;
-  z-index: 15;
-  max-width: 1200px;
-  margin: 0 auto;
-  padding: 60px 20px 80px;
-}
-.glory-header {
-  margin-bottom: 40px;
-  text-align: center;
-}
-.glory-title {
-  font-family: 'Montserrat', sans-serif;
-  font-size: clamp(32px, 5vw, 56px);
-  font-weight: 700;
-  letter-spacing: -0.02em;
-  color: #fff;
-  text-transform: lowercase;
-}
-.glory-sub {
-  font-size: 14px;
-  color: #666;
-  letter-spacing: 0.1em;
-  text-transform: uppercase;
-  margin-top: 8px;
-}
-.groups-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(380px, 1fr));
-  gap: 20px;
-}
-.group-card {
-  background: #111;
-  border: 1px solid rgba(255,255,255,0.08);
-  border-radius: 12px;
-  overflow: hidden;
-  transition: border-color 0.3s ease;
-}
-.group-card:hover { border-color: rgba(212,175,55,0.3); }
-.group-card.death-group {
-  border-color: rgba(226,75,74,0.4);
-  box-shadow: 0 0 20px rgba(226,75,74,0.1);
-}
-.group-header {
-  padding: 14px 18px;
-  background: rgba(255,255,255,0.03);
-  border-bottom: 1px solid rgba(255,255,255,0.06);
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-.group-name {
-  font-size: 13px;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: #d4af37;
-}
-.group-city { font-size: 11px; color: #555; flex: 1; }
-.death-badge {
-  font-size: 11px;
-  background: rgba(226,75,74,0.2);
-  color: #e24b4a;
-  border: 1px solid rgba(226,75,74,0.3);
-  padding: 2px 8px;
-  border-radius: 4px;
-}
-.standings-table { width: 100%; border-collapse: collapse; }
-.standings-table th {
-  font-size: 10px; color: #444; letter-spacing: 0.05em;
-  text-transform: uppercase; padding: 8px 12px; text-align: center; font-weight: 500;
-}
-.standings-table td {
-  padding: 10px 12px; font-size: 13px; color: #ccc;
-  text-align: center; border-top: 1px solid rgba(255,255,255,0.04);
-}
-.team-cell {
-  text-align: left !important; display: flex; align-items: center;
-  gap: 8px; min-width: 120px;
-}
-.team-flag-sm { font-size: 18px; }
-.pts-cell { font-weight: 600; color: #fff; }
-.elo-cell { font-family: 'Courier New', monospace; color: #666; font-size: 11px; }
-.qualified-row td { color: #fff; }
-.qualified-row .team-cell { position: relative; }
-.qualify-dot {
-  width: 6px; height: 6px; background: #4caf50; border-radius: 50%;
-  margin-left: auto; flex-shrink: 0;
-}
-.positive { color: #4caf50; }
-.negative { color: #e24b4a; }
-
-/* 死亡之组专题 */
-.death-group-feature {
-  background: linear-gradient(135deg, rgba(226,75,74,0.08) 0%, rgba(10,10,10,0) 60%);
-  border: 1px solid rgba(226,75,74,0.25);
-  border-radius: 16px; padding: 28px; margin-bottom: 32px;
-}
-.death-group-badge {
-  font-size: 11px; letter-spacing: 0.15em; color: #e24b4a;
-  text-transform: uppercase; margin-bottom: 8px;
-}
-.death-group-title { font-size: 28px; font-weight: 700; color: #fff; margin-bottom: 6px; }
-.death-group-sub { font-size: 13px; color: #666; margin-bottom: 24px; }
-.death-teams-row {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin-bottom: 16px;
-}
-.death-team-card {
-  background: rgba(255,255,255,0.03); border: 1px solid rgba(255,255,255,0.06);
-  border-radius: 10px; padding: 16px 12px; text-align: center;
-}
-.death-flag { font-size: 28px; display: block; margin-bottom: 6px; }
-.death-name { font-size: 13px; color: #ccc; display: block; margin-bottom: 4px; }
-.death-elo { font-size: 11px; color: #555; font-family: monospace; display: block; margin-bottom: 10px; }
-.death-bar {
-  height: 3px; background: rgba(255,255,255,0.1); border-radius: 2px;
-  position: relative; overflow: hidden;
-}
-.death-bar::after {
-  content: ''; position: absolute; left: 0; top: 0; bottom: 0;
-  width: var(--fill); background: #e24b4a; border-radius: 2px;
-  transition: width 1s ease 0.3s;
-}
-.death-insight {
-  font-size: 12px; color: rgba(226,75,74,0.7);
-  padding: 10px 14px; background: rgba(226,75,74,0.06);
-  border-radius: 6px; border-left: 2px solid rgba(226,75,74,0.4);
-}
-
-/* 响应式 */
-@media (max-width: 768px) {
-  .groups-grid { grid-template-columns: 1fr; }
-  .death-teams-row { grid-template-columns: repeat(2, 1fr); }
-  .glory-page { padding: 40px 12px 60px; }
-}
 </style>
 </head>
 <body>
@@ -590,17 +482,17 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
 <!-- Fixed Cards triggered by scroll -->
 <div id="fixed-cards">
   <div class="grid">
-    <div class="card" id="card-matches">
-      <h3 id="card-total-matches">--</h3>
-      <p>当前开放的赛事，来自 MatchService 的实时 Elo 胜率预测。</p>
+    <div class="card">
+      <h3>48 支球队齐聚</h3>
+      <p>史上最大规模的世界杯，48 支国家队首次在北美大陆角逐荣耀，将全球传奇推向新高度。</p>
     </div>
-    <div class="card" id="card-users">
-      <h3 id="card-total-users">--</h3>
-      <p>Redis 积分榜实时更新，结算后排名会自动跳变。</p>
+    <div class="card">
+      <h3>16 座主办城市</h3>
+      <p>横跨加拿大、墨西哥和美国三国。亚特兰大、洛杉矶、墨西哥城、多伦多和温哥华等标志性体育场将承办终极对决。</p>
     </div>
-    <div class="card" id="card-bets">
-      <h3 id="card-total-bets">--</h3>
-      <p>下注请求穿过 Gateway，联动 Feign 扣分和 RabbitMQ 结算。</p>
+    <div class="card">
+      <h3>104 场荣耀之战</h3>
+      <p>39 天、104 场比赛，纯粹的足球激情。见证戏剧性的时刻、无尽的热情，以及新世界冠军的加冕。</p>
     </div>
   </div>
 </div>
@@ -610,11 +502,10 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
   <div style="display:flex;align-items:center;gap:2rem;">
     <span class="logo">worldcup 2026</span>
     <div class="nav-links">
-      <a href="#hero">glory</a>
-      <a href="data.html">数据</a>
-      <a href="bet.html">竞猜</a>
-      <a href="rank.html">排行榜</a>
-      <a href="login.html">登录</a>
+      <a href="app.html#/data">数据</a>
+      <a href="app.html#/bet">竞猜</a>
+      <a href="app.html#/rank">排行榜</a>
+      <a href="app.html#/login">登录</a>
     </div>
   </div>
   <div class="social">
@@ -658,7 +549,7 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
         <div class="title-row row-3">with elo</div>
       </h1>
       <div class="ctas">
-        <a href="bet.html" class="cta-btn">进入竞猜 &rarr;</a>
+        <a href="app.html#/bet" class="cta-btn">进入竞猜 &rarr;</a>
       </div>
     </div>
     <div class="bounce-arrow">
@@ -672,43 +563,19 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
   <!-- Cards Trigger Zone -->
   <div id="cards-trigger" style="height:320vh;"></div>
 
+  <!-- Spacer -->
+  <div style="height:150vh;"></div>
+
   <!-- Section 3: Final Call -->
   <section id="section-three">
     <div class="inner" id="section-three-inner">
       <p>准备好了吗</p>
       <h2>开始竞猜</h2>
-      <a class="final-cta" href="bet.html">进入竞猜 &rarr;</a>
+      <a class="final-cta" href="app.html#/bet">进入竞猜 &rarr;</a>
     </div>
   </section>
-
-  <!-- ===== GLORY PAGE：12组积分榜 ===== -->
-  <section class="glory-page" id="glory-standings" aria-labelledby="glory-title">
-    <!-- 死亡之组专题 -->
-    <div class="death-group-feature">
-      <div class="death-group-badge">💀 GROUP OF DEATH</div>
-      <div class="death-group-title">I 组 · 死亡之组</div>
-      <div class="death-group-sub">本届平均 Elo 最高小组 · 法国 / 挪威 / 塞内加尔 / 伊拉克</div>
-      <div class="death-teams-row" id="death-teams-row">
-        <!-- JS 动态渲染以确保 Windows 兼容的 SVG 国旗 -->
-      </div>
-      <div class="death-insight">
-        ⚡ 三支球队跻身世界前30 · Elo 差距极小 · 任何结果都不令人意外
-      </div>
-    </div>
-
-    <div class="glory-header">
-      <h2 class="glory-title" id="glory-title">小组积分榜</h2>
-      <p class="glory-sub">Group Standings · 12 Groups · 48 Teams</p>
-    </div>
-
-    <div class="groups-grid" id="groups-grid">
-      <!-- JS 动态渲染 -->
-    </div>
-  </section>
-
 </div>
 
-<script src="./js/worldcup-flags.js?v=20260624-localflags"></script>
 <script>
 (function() {
   // ===================== 3D GOLDEN TROPHY PRELOADER & SCROLL CANVAS =====================
@@ -1182,182 +1049,5 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
   observer.observe(sectionThreeInner);
 })();
 </script>
-<script type="module" src="./js/home-stats.js"></script>
-<script>
-// ===== 12组积分榜数据与渲染 =====
-(function() {
-  const GROUPS_DATA = {
-    A: { name:"GROUP A", city:"Mexico City · Monterrey", teams:[
-      { name:"Mexico", pts:6, w:2, d:0, l:0, gf:3, ga:0, elo:1820 },
-      { name:"South Korea", pts:3, w:1, d:0, l:1, gf:2, ga:2, elo:1750 },
-      { name:"Czech Republic", pts:1, w:0, d:1, l:1, gf:1, ga:2, elo:1680 },
-      { name:"South Africa", pts:1, w:0, d:1, l:1, gf:1, ga:3, elo:1580 }
-    ]},
-    B: { name:"GROUP B", city:"Toronto · Vancouver", teams:[
-      { name:"Switzerland", pts:4, w:1, d:1, l:0, gf:5, ga:2, elo:1790 },
-      { name:"Canada", pts:4, w:1, d:1, l:0, gf:7, ga:1, elo:1760 },
-      { name:"Bosnia", pts:1, w:0, d:1, l:1, gf:1, ga:2, elo:1650 },
-      { name:"Qatar", pts:0, w:0, d:0, l:2, gf:1, ga:9, elo:1520 }
-    ]},
-    C: { name:"GROUP C", city:"Dallas · Seattle", teams:[
-      { name:"Brazil", pts:3, w:1, d:0, l:0, gf:2, ga:0, elo:2100 },
-      { name:"Morocco", pts:3, w:1, d:0, l:0, gf:1, ga:0, elo:1850 },
-      { name:"Scotland", pts:0, w:0, d:0, l:1, gf:0, ga:1, elo:1710 },
-      { name:"Haiti", pts:0, w:0, d:0, l:1, gf:0, ga:2, elo:1420 }
-    ]},
-    D: { name:"GROUP D", city:"Los Angeles · San Francisco", teams:[
-      { name:"USA", pts:3, w:1, d:0, l:0, gf:2, ga:1, elo:1820 },
-      { name:"Turkey", pts:3, w:1, d:0, l:0, gf:2, ga:0, elo:1770 },
-      { name:"Australia", pts:0, w:0, d:0, l:1, gf:1, ga:2, elo:1680 },
-      { name:"Paraguay", pts:0, w:0, d:0, l:1, gf:0, ga:2, elo:1650 }
-    ]},
-    E: { name:"GROUP E", city:"Chicago · Miami", teams:[
-      { name:"Germany", pts:3, w:1, d:0, l:0, gf:7, ga:1, elo:2020 },
-      { name:"Ivory Coast", pts:3, w:1, d:0, l:0, gf:2, ga:1, elo:1700 },
-      { name:"Ecuador", pts:0, w:0, d:0, l:1, gf:1, ga:2, elo:1650 },
-      { name:"Curacao", pts:0, w:0, d:0, l:1, gf:1, ga:7, elo:1480 }
-    ]},
-    F: { name:"GROUP F", city:"Houston · Kansas City", teams:[
-      { name:"Netherlands", pts:3, w:1, d:0, l:0, gf:3, ga:1, elo:1970 },
-      { name:"Japan", pts:3, w:1, d:0, l:0, gf:2, ga:0, elo:1880 },
-      { name:"Sweden", pts:0, w:0, d:0, l:1, gf:1, ga:2, elo:1750 },
-      { name:"Tunisia", pts:0, w:0, d:0, l:1, gf:0, ga:3, elo:1620 }
-    ]},
-    G: { name:"GROUP G", city:"Atlanta · Nashville", teams:[
-      { name:"Belgium", pts:3, w:1, d:0, l:0, gf:2, ga:0, elo:1950 },
-      { name:"Egypt", pts:3, w:1, d:0, l:0, gf:1, ga:0, elo:1710 },
-      { name:"Iran", pts:0, w:0, d:0, l:1, gf:0, ga:1, elo:1680 },
-      { name:"New Zealand", pts:0, w:0, d:0, l:1, gf:0, ga:2, elo:1550 }
-    ]},
-    H: { name:"GROUP H", city:"Boston · Philadelphia", teams:[
-      { name:"Spain", pts:3, w:1, d:0, l:0, gf:3, ga:0, elo:2080 },
-      { name:"Uruguay", pts:3, w:1, d:0, l:0, gf:2, ga:0, elo:1890 },
-      { name:"Saudi Arabia", pts:0, w:0, d:0, l:1, gf:0, ga:2, elo:1680 },
-      { name:"Cape Verde", pts:0, w:0, d:0, l:1, gf:0, ga:3, elo:1540 }
-    ]},
-    I: { name:"GROUP I ⚡", city:"New York · Boston", isDeathGroup:true, teams:[
-      { name:"France", pts:3, w:1, d:0, l:0, gf:2, ga:0, elo:2120 },
-      { name:"Norway", pts:3, w:1, d:0, l:0, gf:3, ga:1, elo:1920 },
-      { name:"Senegal", pts:0, w:0, d:0, l:1, gf:1, ga:3, elo:1830 },
-      { name:"Iraq", pts:0, w:0, d:0, l:1, gf:0, ga:2, elo:1590 }
-    ]},
-    J: { name:"GROUP J", city:"Miami · Atlanta", teams:[
-      { name:"Argentina", pts:3, w:1, d:0, l:0, gf:2, ga:0, elo:2200 },
-      { name:"Austria", pts:3, w:1, d:0, l:0, gf:2, ga:1, elo:1810 },
-      { name:"Algeria", pts:0, w:0, d:0, l:1, gf:1, ga:2, elo:1720 },
-      { name:"Jordan", pts:0, w:0, d:0, l:1, gf:0, ga:2, elo:1520 }
-    ]},
-    K: { name:"GROUP K", city:"Los Angeles · San Jose", teams:[
-      { name:"Portugal", pts:3, w:1, d:0, l:0, gf:4, ga:0, elo:2050 },
-      { name:"Colombia", pts:3, w:1, d:0, l:0, gf:2, ga:0, elo:1840 },
-      { name:"Uzbekistan", pts:0, w:0, d:0, l:1, gf:0, ga:2, elo:1640 },
-      { name:"DR Congo", pts:0, w:0, d:0, l:1, gf:0, ga:4, elo:1580 }
-    ]},
-    L: { name:"GROUP L", city:"Seattle · Portland", teams:[
-      { name:"England", pts:3, w:1, d:0, l:0, gf:3, ga:0, elo:2010 },
-      { name:"Croatia", pts:3, w:1, d:0, l:0, gf:1, ga:0, elo:1870 },
-      { name:"Ghana", pts:0, w:0, d:0, l:1, gf:0, ga:1, elo:1650 },
-      { name:"Panama", pts:0, w:0, d:0, l:1, gf:0, ga:3, elo:1580 }
-    ]}
-  };
-
-  function renderGroupTable(groupKey, groupData) {
-    const isDeathGroup = groupData.isDeathGroup;
-    return `
-      <div class="group-card ${isDeathGroup ? 'death-group' : ''}">
-        <div class="group-header">
-          <span class="group-name">${groupData.name}</span>
-          <span class="group-city">${groupData.city}</span>
-          ${isDeathGroup ? '<span class="death-badge">💀 死亡之组</span>' : ''}
-        </div>
-        <table class="standings-table">
-          <thead>
-            <tr>
-              <th>#</th><th>球队</th><th>场</th>
-              <th>胜</th><th>平</th><th>负</th>
-              <th>净胜</th><th>积分</th><th>Elo</th>
-            </tr>
-          </thead>
-          <tbody>
-            ${groupData.teams.map((team, idx) => {
-              const gd = team.gf - team.ga;
-              const qualified = idx < 2;
-              const flagEmoji = (typeof FLAGS !== 'undefined' && FLAGS[team.name]) ? FLAGS[team.name] : '🏳';
-              const cn = (typeof TEAM_CN !== 'undefined' && TEAM_CN[team.name]) ? TEAM_CN[team.name] : team.name;
-              const flagImg = typeof flagImageUrl === 'function'
-                ? `<img class="team-display-flag" src="${flagImageUrl(team.name)}" alt="${flagEmoji}" style="width:18px;height:18px" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">`
-                : flagEmoji;
-              return `
-                <tr class="${qualified ? 'qualified-row' : ''}">
-                  <td>${idx + 1}</td>
-                  <td class="team-cell">
-                    <span class="team-flag-sm">${flagImg}</span>
-                    <span>${cn}</span>
-                    ${qualified ? '<span class="qualify-dot"></span>' : ''}
-                  </td>
-                  <td>${team.w + team.d + team.l}</td>
-                  <td>${team.w}</td>
-                  <td>${team.d}</td>
-                  <td>${team.l}</td>
-                  <td class="${gd > 0 ? 'positive' : gd < 0 ? 'negative' : ''}">${gd > 0 ? '+' : ''}${gd}</td>
-                  <td class="pts-cell">${team.pts}</td>
-                  <td class="elo-cell">${team.elo}</td>
-                </tr>
-              `;
-            }).join('')}
-          </tbody>
-        </table>
-      </div>
-    `;
-  }
-
-  function renderDeathGroupTeams() {
-    const row = document.getElementById('death-teams-row');
-    if (!row) return;
-    const teams = [
-      { name:"France",  elo:2120, fill:100 },
-      { name:"Norway",  elo:1920, fill:91 },
-      { name:"Senegal", elo:1830, fill:87 },
-      { name:"Iraq",    elo:1590, fill:75 }
-    ];
-    row.innerHTML = teams.map(t => {
-      const flagEmoji = (typeof FLAGS !== 'undefined' && FLAGS[t.name]) ? FLAGS[t.name] : '🏳';
-      const cn = (typeof TEAM_CN !== 'undefined' && TEAM_CN[t.name]) ? TEAM_CN[t.name] : t.name;
-      const flagImg = typeof flagImageUrl === 'function'
-        ? `<img class="team-display-flag" src="${flagImageUrl(t.name)}" alt="${flagEmoji}" style="width:28px;height:28px" loading="lazy" decoding="async" onerror="this.replaceWith(document.createTextNode(this.alt))">`
-        : flagEmoji;
-      return `
-        <div class="death-team-card">
-          <span class="death-flag">${flagImg}</span>
-          <span class="death-name">${cn}</span>
-          <span class="death-elo">Elo ${t.elo}</span>
-          <div class="death-bar" style="--fill:${t.fill}%"></div>
-        </div>
-      `;
-    }).join('');
-  }
-
-  function renderAllGroups() {
-    const grid = document.getElementById('groups-grid');
-    if (!grid) return;
-    grid.innerHTML = Object.entries(GROUPS_DATA)
-      .map(([key, data]) => renderGroupTable(key, data))
-      .join('');
-  }
-
-  // DOM 就绪后渲染
-  function initGlory() {
-    renderAllGroups();
-    renderDeathGroupTeams();
-  }
-  if (document.readyState === 'loading') {
-    document.addEventListener('DOMContentLoaded', initGlory);
-  } else {
-    initGlory();
-  }
-})();
-</script>
 </body>
 </html>
-
-

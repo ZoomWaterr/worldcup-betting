@@ -45,6 +45,14 @@ public class WorldCupController {
         return Result.success(worldCupService.predict(body));
     }
 
+    @PostMapping("/update-score")
+    public Result<?> updateScore(@RequestBody Map<String, Object> body) {
+        String fixtureId = (String) body.get("fixtureId");
+        int homeScore = ((Number) body.get("homeScore")).intValue();
+        int awayScore = ((Number) body.get("awayScore")).intValue();
+        return Result.success(worldCupService.updateFixtureScore(fixtureId, homeScore, awayScore));
+    }
+
     @GetMapping("/bracket")
     public Result<?> bracket() {
         return Result.success(worldCupService.bracket());

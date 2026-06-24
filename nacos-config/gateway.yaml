@@ -24,6 +24,15 @@ spring:
           uri: lb://match-service
           predicates:
             - Path=/worldcup/**
+        - id: match-service-sse
+          uri: lb://match-service
+          predicates:
+            - Path=/sse/**
+          filters:
+            - StripPrefix=0
+          metadata:
+            response-timeout: -1
+            connect-timeout: 30000
   sleuth:
     sampler:
       probability: 1.0
