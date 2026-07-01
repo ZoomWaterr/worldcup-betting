@@ -6,27 +6,16 @@
 <title>worldcup 2026</title>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;700&family=Noto+Sans+SC:wght@400;500&family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Montserrat:wght@900&family=Readex+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
 <style>
 *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
 html, body { overflow-x: hidden; scroll-behavior: auto; }
-body { font-family: 'Noto Sans SC', 'Readex Pro', system-ui, -apple-system, sans-serif; background: #0a0a0a; color: #fff; -webkit-font-smoothing: antialiased; }
+body { font-family: 'Readex Pro', system-ui, -apple-system, sans-serif; background: #010101; color: #fff; -webkit-font-smoothing: antialiased; }
 
 :root {
-  --gold: #FFD700;
-  --gold-glow: rgba(255, 215, 0, 0.25);
+  --gold: #ffffff;
+  --gold-glow: rgba(255, 255, 255, 0.15);
   --malachite: #005a36;
-}
-
-h1, h2, .hero-title {
-  font-family: 'Oswald', 'Montserrat', sans-serif;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-}
-
-.eloz, .metric-number, .score-number, .rank-num, .loader-percentage {
-  font-family: 'Oswald', 'JetBrains Mono', monospace;
-  font-variant-numeric: tabular-nums;
 }
 
 .fixed { position: fixed; }
@@ -218,6 +207,18 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
 #hero .cta-btn:active {
   transform: translateY(0);
 }
+.scroll-hint {
+  font-size: 1.05rem;
+  color: #ffffff;
+  letter-spacing: 0.15em;
+  text-transform: lowercase;
+  animation: hintPulse 1.6s infinite ease-in-out;
+  text-shadow: 0 0 20px rgba(212, 175, 55, 0.6);
+}
+@keyframes hintPulse {
+  0%, 100% { opacity: 0.5; }
+  50% { opacity: 1; }
+}
 #hero .bounce-arrow {
   position: relative; z-index: 10; display: flex; justify-content: center; padding-bottom: 2rem;
 }
@@ -310,24 +311,41 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
 #section-three .inner.visible { opacity: 1; transform: translateY(0); filter: blur(0); }
 #section-three .inner p { color: #d1d5db; font-size: 1rem; margin-bottom: 0.75rem; text-transform: lowercase; }
 #section-three .inner h2 { font-size: clamp(2rem, 6.5vw, 4.6rem); font-weight: 700; text-transform: lowercase; letter-spacing: -0.04em; }
-#section-three .final-cta {
-  display: inline-flex; align-items: center; gap: 0.75rem;
-  background: transparent;
-  color: #fff;
-  border: 1px solid rgba(255, 255, 255, 0.35);
-  border-radius: 2rem;
-  padding: 0.875rem 2.25rem;
-  font-size: 0.875rem;
-  font-weight: 500;
+#section-three .section-three-cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  min-width: 10.5rem;
+  margin-top: 2.5rem;
+  padding: 0.9rem 2.15rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.48);
+  border-color: rgba(255, 255, 255, 0.48);
+  border-radius: 0.95rem;
+  color: #ffffff;
+  font-size: 0.92rem;
+  font-weight: 700;
+  line-height: 1;
   text-decoration: none;
-  transition: background 0.3s, border-color 0.3s, transform 0.2s;
   text-transform: lowercase;
-  margin-top: 1.5rem;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.12),
+    0 18px 44px rgba(0, 0, 0, 0.32);
+  transition: background 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease, transform 0.2s ease;
 }
-#section-three .final-cta:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.8);
+#section-three .section-three-cta:hover {
+  background: rgba(255, 255, 255, 0.15);
+  border-color: rgba(255, 255, 255, 0.82);
+  color: #ffffff;
   transform: translateY(-2px);
+}
+#section-three .section-three-cta:focus-visible {
+  outline: 2px solid rgba(255, 255, 255, 0.88);
+  outline-offset: 4px;
+}
+#section-three .section-three-cta:active {
+  transform: translateY(0);
 }
 
 /* Content wrapper */
@@ -483,16 +501,16 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
 <div id="fixed-cards">
   <div class="grid">
     <div class="card">
-      <h3>48 支球队齐聚</h3>
-      <p>史上最大规模的世界杯，48 支国家队首次在北美大陆角逐荣耀，将全球传奇推向新高度。</p>
+      <h3>48 支球队集结</h3>
+      <p>史上规模最大的世界杯，48 支国家队首次在北美大陆同场竞技，将全球足球传奇推向全新高度。</p>
     </div>
     <div class="card">
       <h3>16 座主办城市</h3>
-      <p>横跨加拿大、墨西哥和美国三国。亚特兰大、洛杉矶、墨西哥城、多伦多和温哥华等标志性体育场将承办终极对决。</p>
+      <p>横跨三个国家：加拿大、墨西哥与美国。亚特兰大、洛杉矶、墨西哥城、多伦多、温哥华等标志性体育场将承办终极对决。</p>
     </div>
     <div class="card">
       <h3>104 场荣耀之战</h3>
-      <p>39 天、104 场比赛，纯粹的足球激情。见证戏剧性的时刻、无尽的热情，以及新世界冠军的加冕。</p>
+      <p>为期 39 天的扩展赛程，104 场纯粹激烈的角逐，见证戏剧性时刻、澎湃激情与新世界冠军的加冕。</p>
     </div>
   </div>
 </div>
@@ -521,9 +539,9 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
   <section id="hero">
     <div class="gradient-overlay"></div>
     <div class="content">
-      <p class="subtitle">预测胜负，赢取荣耀</p>
+      <p class="subtitle">荣耀集结</p>
       <h1 class="hero-title-main">
-        <div class="title-row row-1">竞猜世界杯</div>
+        <div class="title-row row-1">见证</div>
         <div class="title-row row-2">
           <div class="gooey-container">
             <svg class="gooey-svg" aria-hidden="true" focusable="false">
@@ -546,10 +564,10 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
             </div>
           </div>
         </div>
-        <div class="title-row row-3">with elo</div>
+        <div class="title-row row-3">2026世界杯</div>
       </h1>
       <div class="ctas">
-        <a href="app.html#/bet" class="cta-btn">进入竞猜 &rarr;</a>
+        <span class="scroll-hint">向下滑动探索</span>
       </div>
     </div>
     <div class="bounce-arrow">
@@ -569,9 +587,9 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
   <!-- Section 3: Final Call -->
   <section id="section-three">
     <div class="inner" id="section-three-inner">
-      <p>准备好了吗</p>
-      <h2>开始竞猜</h2>
-      <a class="final-cta" href="app.html#/bet">进入竞猜 &rarr;</a>
+      <p>呈现</p>
+      <h2>荣耀集结</h2>
+      <a href="app.html#/bet" class="cta-btn section-three-cta">开始竞猜 &rarr;</a>
     </div>
   </section>
 </div>
@@ -714,15 +732,15 @@ nav .social svg { width: 1.25rem; height: 1.25rem; }
   }
 
   // ===================== GOOEY TEXT MORPHING LOGIC =====================
-  const texts = ["brazil", "france", "germany"];
+  const texts = ["usa", "canada", "mexico"];
   const text1El = document.getElementById('gooey-text-1');
   const text2El = document.getElementById('gooey-text-2');
 
   const colors = {
-    // 以热门强队旗色生成流线渐变，保持原 Gooey 文本的高反差和可读性
-    "brazil": "linear-gradient(to right, #009b3a 0%, #ffdf00 48%, #002776 100%)",
-    "france": "linear-gradient(to right, #0055a4 0%, #ffffff 50%, #ef4135 100%)",
-    "germany": "linear-gradient(to right, #1f1f1f 0%, #dd0000 50%, #ffce00 100%)"
+    // 采用各东道国标志性的国旗色彩三色流线渐变设计，白金打底，凸显高反差与可读性
+    "usa": "linear-gradient(to right, #0a3161 15%, #ffffff 50%, #b31942 85%)",
+    "canada": "linear-gradient(to right, #d80621 0%, #ffffff 38%, #ffffff 62%, #d80621 100%)",
+    "mexico": "linear-gradient(to right, #006847 0%, #ffffff 40%, #ffffff 60%, #c8102e 100%)"
   };
 
   const morphTime = 1.0;     // 融合渐变动画时长 (秒)

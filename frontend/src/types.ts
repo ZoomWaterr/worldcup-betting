@@ -30,6 +30,8 @@ export interface MatchItem {
   status?: number | string;
   aiPredictA?: number;
   aiPredictB?: number;
+  scoreA?: number | null;
+  scoreB?: number | null;
   eloA?: number;
   eloB?: number;
   matchTime?: string;

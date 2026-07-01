@@ -51,6 +51,7 @@ import MetricTile from '../components/MetricTile.vue';
 const overviewQuery = useQuery({
   queryKey: ['worldcup-overview'],
   queryFn: getWorldCupOverview,
+  refetchInterval: 30000,
   retry: false
 });
 

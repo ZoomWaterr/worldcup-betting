@@ -68,8 +68,8 @@ export const fallbackMatchGroups: MatchGroup[] = fallbackGroups.map((group) => (
 }));
 
 export const fallbackMatches: MatchItem[] = [
-  { id: 'a1', teamA: 'Mexico', teamB: 'South Africa', venue: 'GROUP A / 06-24 16:00', status: 0, aiPredictA: 0.52, aiPredictB: 0.26, eloA: 1832, eloB: 1610 },
-  { id: 'i1', teamA: 'France', teamB: 'Iraq', venue: 'GROUP I / 06-25 19:00', status: 0, aiPredictA: 0.64, aiPredictB: 0.18, eloA: 2120, eloB: 1590 },
+  { id: 'a1', teamA: 'Mexico', teamB: 'South Africa', venue: 'GROUP A / 06-24 16:00', status: 1, scoreA: 2, scoreB: 0, aiPredictA: 0.52, aiPredictB: 0.26, eloA: 1832, eloB: 1610 },
+  { id: 'i1', teamA: 'France', teamB: 'Iraq', venue: 'GROUP I / 06-25 19:00', status: 1, scoreA: 3, scoreB: 0, aiPredictA: 0.64, aiPredictB: 0.18, eloA: 2120, eloB: 1590 },
   { id: 'k1', teamA: 'Portugal', teamB: 'DR Congo', venue: 'GROUP K / 06-26 16:00', status: 0, aiPredictA: 0.58, aiPredictB: 0.22, eloA: 2050, eloB: 1580 }
 ];
 

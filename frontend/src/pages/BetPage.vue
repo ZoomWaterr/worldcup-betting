@@ -13,7 +13,7 @@
           世界杯预测竞技场
         </h1>
         <p class="mt-5 max-w-2xl text-base leading-7 text-ink-700">
-          用 ELO 胜率、实时比分和个人积分做赛前判断。这里不是赌场风格，而是面向答辩展示的竞猜决策台。
+          用 ELO 胜率、实时比分和个人积分做赛前判断。
         </p>
       </div>
 
@@ -41,16 +41,17 @@
         </div>
         <span class="rounded-full bg-pitch-700 px-4 py-2 text-sm font-bold text-paper-50">赛前决策卡</span>
       </div>
-      <MatchCard :match="featured" :pending="betMutation.isPending.value" @bet="submitBet" />
+      <MatchCard :match="featured" :match-index="'FEATURED'" :pending="betMutation.isPending.value" @bet="submitBet" />
     </div>
 
     <p v-if="message" class="rounded-2xl border border-pitch-700/15 bg-white/70 px-4 py-3 text-sm font-semibold text-pitch-700">{{ message }}</p>
 
     <div class="grid gap-4 xl:grid-cols-2">
       <MatchCard
-        v-for="match in secondaryMatches"
+        v-for="(match, index) in secondaryMatches"
         :key="String(match.id)"
         :match="match"
+        :match-index="index + 1"
         :pending="betMutation.isPending.value"
         @bet="submitBet"
       />

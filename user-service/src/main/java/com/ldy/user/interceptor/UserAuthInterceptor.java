@@ -14,23 +14,37 @@ import java.util.Set;
 @Component
 public class UserAuthInterceptor implements HandlerInterceptor {
 
+    private static final String GATEWAY_HEADER = "X-Gateway-Request";
+    private static final String GATEWAY_HEADER_VALUE = "worldcup-gateway";
+    private static final String INTERNAL_HEADER = "X-Internal-Service";
+    private static final String INTERNAL_HEADER_VALUE = "worldcup-internal";
+
     private static final Set<String> WHITELIST = Set.of(
             "/user/register",
             "/user/login",
-            "/user/points/add"
+            "/user/points/add",
+            "/user/rank"
     );
 
     @Override
     public boolean preHandle(HttpServletRequest request, HttpServletResponse response,
                              Object handler) throws Exception {
+        if ("OPTIONS".equalsIgnoreCase(request.getMethod())) {
+            return true;
+        }
+        if (!isTrustedEntry(request)) {
+            response.setStatus(HttpServletResponse.SC_FORBIDDEN);
+            response.setContentType("application/json;charset=UTF-8");
+            response.getWriter().write("{\"code\":403,\"message\":\"请通过网关访问服务\"}");
+            return false;
+        }
+
         String path = request.getRequestURI();
 
-        // 白名单放行
         if (WHITELIST.contains(path)) {
             return true;
         }
 
-        // GET /user/{userId} — Feign 内部调用直接放行
         if ("GET".equalsIgnoreCase(request.getMethod())) {
             Map<?, ?> uriVars = (Map<?, ?>) request.getAttribute(
                     HandlerMapping.URI_TEMPLATE_VARIABLES_ATTRIBUTE);
@@ -39,10 +53,9 @@ public class UserAuthInterceptor implements HandlerInterceptor {
             }
         }
 
-        // 需要登录鉴权
         String authHeader = request.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            response.setStatus(401);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json;charset=UTF-8");
             response.getWriter().write("{\"code\":401,\"message\":\"请先登录\"}");
             return false;
@@ -54,7 +67,7 @@ public class UserAuthInterceptor implements HandlerInterceptor {
             UserContext.set(userId);
             return true;
         } catch (Exception e) {
-            response.setStatus(401);
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             response.setContentType("application/json;charset=UTF-8");
             response.getWriter().write("{\"code\":401,\"message\":\"token无效或已过期\"}");
             return false;
@@ -63,7 +76,12 @@ public class UserAuthInterceptor implements HandlerInterceptor {
 
     @Override
     public void afterCompletion(HttpServletRequest request, HttpServletResponse response,
-                                 Object handler, Exception ex) {
+                                Object handler, Exception ex) {
         UserContext.remove();
+    }
+
+    private boolean isTrustedEntry(HttpServletRequest request) {
+        return GATEWAY_HEADER_VALUE.equals(request.getHeader(GATEWAY_HEADER))
+                || INTERNAL_HEADER_VALUE.equals(request.getHeader(INTERNAL_HEADER));
     }
 }

@@ -55,3 +55,7 @@ mybatis-plus:
 logging:
   level:
     com.ldy.match: debug
+
+score:
+  fetch:
+    interval-ms: 60000

@@ -1,15 +1,25 @@
 <template>
-  <section class="grid gap-6 lg:grid-cols-[minmax(0,0.95fr)_minmax(22rem,0.58fr)] lg:items-start">
-    <div class="arena-surface rounded-[2rem] p-7 md:p-10">
-      <p class="font-display text-xs font-extrabold uppercase tracking-[0.24em] text-pitch-700">Access Pass</p>
-      <h1 class="mt-3 font-display text-5xl font-extrabold leading-[0.96] tracking-tight text-ink-900 md:text-7xl">{{ mode === 'login' ? '入场通行证' : '创建通行证' }}</h1>
-      <p class="mt-5 max-w-xl text-base leading-7 text-ink-700">
-        进入赛事控制室，使用积分下注，查看实时排行。登录状态继续保存到旧版兼容的 wc_token 和 wc_user。
-      </p>
+  <section class="grid gap-6 lg:grid-cols-[minmax(0,0.92fr)_minmax(22rem,0.58fr)] lg:items-stretch">
+    <div class="relative overflow-hidden rounded-[2rem] bg-night-900 p-7 text-paper-50 shadow-[0_24px_80px_rgba(9,5,12,0.24)] md:p-10">
+      <div class="absolute inset-0 bg-[radial-gradient(circle_at_18%_16%,rgba(246,213,111,.24),transparent_18rem),radial-gradient(circle_at_86%_64%,rgba(216,23,58,.22),transparent_22rem)]"></div>
+      <div class="relative grid min-h-[30rem] content-between gap-10">
+        <div>
+          <p class="font-display text-xs font-extrabold uppercase tracking-[0.24em] text-cup-300">Access Pass</p>
+          <h1 class="mt-4 max-w-2xl font-display text-5xl font-extrabold leading-[0.96] tracking-tight md:text-7xl">
+            {{ mode === 'login' ? '入场通行证' : '创建通行证' }}
+          </h1>
+          <p class="mt-5 max-w-xl text-base leading-7 text-paper-100/82">
+            登录后进入竞猜席位，下注积分、查看记录，并在排行榜里看到实时变化。
+          </p>
+        </div>
 
-      <div class="mt-8 rounded-2xl border border-pitch-900/10 bg-white/65 p-5">
-        <span class="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-ink-500">当前状态</span>
-        <strong class="mt-2 block font-display text-2xl font-extrabold text-pitch-900">{{ currentUser ? currentUser.username : '未登录' }}</strong>
+        <div class="grid gap-5 md:grid-cols-[180px_1fr] md:items-end">
+          <img class="w-40 rounded-[1.25rem] object-cover shadow-[0_24px_56px_rgba(0,0,0,.34)] ring-1 ring-cup-300/30 md:w-44" src="/assets/fifa-2026-emblem.webp" alt="FIFA 2026 World Cup emblem" />
+          <div class="rounded-[1.25rem] border border-white/12 bg-white/8 p-4">
+            <span class="font-display text-xs font-extrabold uppercase tracking-[0.18em] text-cup-300">当前状态</span>
+            <strong class="mt-2 block truncate font-display text-2xl font-extrabold">{{ currentUser ? currentUser.username : '未登录' }}</strong>
+          </div>
+        </div>
       </div>
     </div>
 
@@ -18,19 +28,19 @@
 
       <label class="mt-6 grid gap-2">
         <span class="text-sm font-bold text-ink-700">用户名</span>
-        <input class="rounded-2xl border border-pitch-900/10 bg-white/75 px-4 py-3 text-ink-900 outline-none transition focus:border-pitch-700/40 focus:ring-4 focus:ring-pitch-700/10" v-model.trim="username" autocomplete="username" required type="text">
+        <input class="login-input" v-model.trim="username" autocomplete="username" required type="text" />
       </label>
 
       <label class="mt-4 grid gap-2">
         <span class="text-sm font-bold text-ink-700">密码</span>
-        <input class="rounded-2xl border border-pitch-900/10 bg-white/75 px-4 py-3 text-ink-900 outline-none transition focus:border-pitch-700/40 focus:ring-4 focus:ring-pitch-700/10" v-model="password" autocomplete="current-password" required type="password">
+        <input class="login-input" v-model="password" autocomplete="current-password" required type="password" />
       </label>
 
-      <button class="mt-6 w-full rounded-full bg-pitch-700 px-5 py-3 text-sm font-extrabold text-paper-50 shadow-[0_12px_30px_rgba(31,98,52,0.20)] transition hover:bg-pitch-500 active:translate-y-px disabled:opacity-45" type="submit" :disabled="authMutation.isPending.value">
-        {{ authMutation.isPending.value ? '处理中' : (mode === 'login' ? '登录' : '注册并登录') }}
+      <button class="mt-6 w-full rounded-full bg-gold px-5 py-3 text-sm font-extrabold text-black shadow-[0_12px_30px_rgba(255,215,0,0.32)] transition hover:bg-[#ffe033] active:translate-y-px disabled:opacity-45" type="submit" :disabled="authMutation.isPending.value">
+        {{ authMutation.isPending.value ? '处理中' : (mode === 'login' ? '登录并进入竞猜' : '注册并进入竞猜') }}
       </button>
 
-      <button class="mt-3 w-full rounded-full border border-pitch-700/20 bg-white/65 px-5 py-3 text-sm font-bold text-pitch-700 transition hover:bg-pitch-100 active:translate-y-px" type="button" @click="logout">清除本地登录状态</button>
+      <button class="mt-3 w-full rounded-full border border-white/15 bg-white/8 px-5 py-3 text-sm font-bold text-white/60 transition hover:bg-white/12 active:translate-y-px" type="button" @click="logout">清除本地登录状态</button>
       <p class="mt-4 min-h-6 text-sm font-semibold text-pitch-700">{{ message }}</p>
     </form>
   </section>
@@ -84,3 +94,25 @@ function logout() {
   message.value = '已清除本地登录状态';
 }
 </script>
+
+<style scoped>
+.login-input {
+  border-radius: 16px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  background: rgba(255, 255, 255, 0.06);
+  padding: 12px 16px;
+  color: #ffffff;
+  font-size: 15px;
+  outline: none;
+  transition: border-color 0.2s;
+}
+.login-input::placeholder {
+  color: rgba(255, 255, 255, 0.25);
+}
+.login-input:focus {
+  border-color: rgba(255, 215, 0, 0.5);
+}
+.bg-gold {
+  background: #ffd700;
+}
+</style>

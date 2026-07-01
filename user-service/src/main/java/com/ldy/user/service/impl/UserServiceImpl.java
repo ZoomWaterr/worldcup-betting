@@ -156,7 +156,7 @@ public class UserServiceImpl implements UserService {
             return Result.error("用户不存在");
         }
         String member = userId.toString();
-        Long redisRank = redisTemplate.opsForZSet().rank(LEADERBOARD_KEY, member);
+        Long redisRank = redisTemplate.opsForZSet().reverseRank(LEADERBOARD_KEY, member);
         int rank = redisRank == null ? -1 : (int) (redisRank + 1);
         int points = user.getPoints() != null ? user.getPoints() : 100;
 
@@ -237,4 +237,3 @@ public class UserServiceImpl implements UserService {
         return matchServiceClient.getBetRecords(userId);
     }
 }
-

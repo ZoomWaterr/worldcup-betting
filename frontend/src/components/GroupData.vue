@@ -95,9 +95,10 @@ import { LegendComponent, TooltipComponent } from 'echarts/components';
 import { use } from 'echarts/core';
 import { CanvasRenderer } from 'echarts/renderers';
 import gsap from 'gsap';
-import { computed, nextTick, ref, watch, watchEffect } from 'vue';
+import { computed, nextTick, onBeforeUnmount, onMounted, ref, watch, watchEffect } from 'vue';
 import VChart from 'vue-echarts';
 import { getMatchGroups } from '../api/client';
+import { subscribeLive } from '../api/live';
 import { fallbackMatchGroups } from '../data/fallback';
 import type { MatchGroupTeam, TeamView, WorldCupGroup, WorldCupStanding, WorldCupTeam } from '../types';
 import { formatSigned, toNumber } from '../utils/format';
@@ -115,6 +116,7 @@ type NormalizedGroup = {
 const groupQuery = useQuery({
   queryKey: ['match-groups'],
   queryFn: getMatchGroups,
+  refetchInterval: 30000,
   retry: false
 });
 
@@ -124,6 +126,19 @@ const sectionRef = ref<HTMLElement | null>(null);
 const chartRef = ref<HTMLElement | null>(null);
 const rowRefs = ref<HTMLElement[]>([]);
 const hasRevealed = ref(false);
+let unsubLive: (() => void) | undefined;
+
+onMounted(() => {
+  unsubLive = subscribeLive((event) => {
+    if (event.type === 'MATCH_UPDATED' || event.type === 'ODDS_CHANGED') {
+      groupQuery.refetch();
+    }
+  });
+});
+
+onBeforeUnmount(() => {
+  unsubLive?.();
+});
 
 /* Merge standings into teams when the real /worldcup/groups API is used. */
 function normalizeGroup(g: any): NormalizedGroup {
@@ -294,16 +309,16 @@ async function playReveal() {
   if (rows.length) {
     gsap.fromTo(
       rows,
-      { opacity: 0, x: -38, rotateY: -7, filter: 'blur(10px)' },
-      { opacity: 1, x: 0, rotateY: 0, filter: 'blur(0px)', duration: 1.35, stagger: 0.12, ease: 'expo.out' }
+      { opacity: 0, x: -18, rotateY: -4, filter: 'blur(6px)' },
+      { opacity: 1, x: 0, rotateY: 0, filter: 'blur(0px)', duration: 0.42, stagger: 0.045, ease: 'expo.out' }
     );
   }
 
   if (chartRef.value) {
     gsap.fromTo(
       chartRef.value,
-      { opacity: 0, scale: 0.88, y: 28, filter: 'blur(12px)' },
-      { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 1.7, ease: 'expo.out' }
+      { opacity: 0, scale: 0.96, y: 14, filter: 'blur(8px)' },
+      { opacity: 1, scale: 1, y: 0, filter: 'blur(0px)', duration: 0.5, ease: 'expo.out' }
     );
   }
 }

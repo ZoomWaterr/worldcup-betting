@@ -25,11 +25,16 @@ test('animated homepage assets and scripts are preserved', async () => {
   const home = await text('index.html');
   assert.match(home, /frames60-webp/);
   assert.match(home, /navigator\.serviceWorker\.register\('\.\/sw\.js'\)/);
-  assert.match(home, /const texts = \["brazil", "france", "germany"\]/);
+  assert.match(home, /const texts = \["usa", "canada", "mexico"\]/);
+  assert.match(home, /荣耀集结/);
+  assert.match(home, /开始竞猜/);
+  assert.match(home, /class="cta-btn section-three-cta"/);
   assert.match(home, /href="app\.html#\/data"/);
   assert.match(home, /href="app\.html#\/bet"/);
   assert.match(home, /href="app\.html#\/rank"/);
   assert.match(home, /href="app\.html#\/login"/);
+  assert.doesNotMatch(home, /hero-emblem/);
+  assert.doesNotMatch(home, /请向下快速滑动/);
   assert.doesNotMatch(home, /glory-page/);
   assert.doesNotMatch(home, /groups-grid/);
   assert.doesNotMatch(home, /GROUPS_DATA/);
@@ -58,9 +63,26 @@ test('vue business app entry and compatibility routes exist', async () => {
   assert.match(await text('login.html'), /app\.html#\/login/);
 });
 
-test('vue api client keeps the gateway and session contract', async () => {
+test('app shell shows authenticated user state in the top navigation', async () => {
+  const source = await text('src/components/AppShell.vue');
+  assert.match(source, /getCurrentUser/);
+  assert.match(source, /clearSession/);
+  assert.match(source, /currentUser/);
+  assert.match(source, /user-avatar/);
+  assert.match(source, /user-chip/);
+  assert.match(source, /handleLogout/);
+  assert.match(source, /watch\(/);
+  assert.match(source, /storage/);
+  assert.match(source, /v-if="currentUser"/);
+  assert.match(source, /v-else/);
+});
+
+test('vue api client keeps the same-origin proxy and session contract', async () => {
   const client = await text('src/api/client.ts');
-  assert.match(client, /http:\/\/localhost:9000/);
+  const viteConfig = await text('vite.config.ts');
+
+  assert.match(client, /const DEFAULT_BASE = ''/);
+  assert.match(client, /baseURL: ''/);
   assert.match(client, /wc_api_base/);
   assert.match(client, /wc_token/);
   assert.match(client, /wc_user/);
@@ -76,22 +98,66 @@ test('vue api client keeps the gateway and session contract', async () => {
   assert.match(client, /\/worldcup\/fixtures/);
   assert.match(client, /\/worldcup\/teams/);
   assert.match(client, /\/worldcup\/predict/);
+  assert.match(viteConfig, /const gatewayTarget = 'http:\/\/localhost:9000'/);
+  assert.match(viteConfig, /'\/user'[\s\S]*target: gatewayTarget/);
+  assert.match(viteConfig, /'\/match'[\s\S]*target: gatewayTarget/);
+  assert.match(viteConfig, /'\/bet'[\s\S]*target: gatewayTarget/);
+  assert.match(viteConfig, /'\/worldcup'[\s\S]*target: gatewayTarget/);
+  assert.match(viteConfig, /'\/sse'[\s\S]*target: gatewayTarget/);
+});
+
+test('resource services are protected from direct browser access', async () => {
+  const gatewayFilter = await readFile(path.resolve(root, '..', 'gateway/src/main/java/com/ldy/gateway/filter/GlobalAuthFilter.java'), 'utf8');
+  const userGuard = await readFile(path.resolve(root, '..', 'user-service/src/main/java/com/ldy/user/interceptor/UserAuthInterceptor.java'), 'utf8');
+  const matchGuard = await readFile(path.resolve(root, '..', 'match-service/src/main/java/com/ldy/match/interceptor/GatewayOnlyInterceptor.java'), 'utf8');
+  const matchWebConfig = await readFile(path.resolve(root, '..', 'match-service/src/main/java/com/ldy/match/config/WebConfig.java'), 'utf8');
+
+  assert.match(gatewayFilter, /X-Gateway-Request/);
+  assert.match(gatewayFilter, /worldcup-gateway/);
+  assert.match(userGuard, /X-Gateway-Request/);
+  assert.match(userGuard, /X-Internal-Service/);
+  assert.match(userGuard, /SC_FORBIDDEN/);
+  assert.match(matchGuard, /X-Gateway-Request/);
+  assert.match(matchGuard, /X-Internal-Service/);
+  assert.match(matchGuard, /SC_FORBIDDEN/);
+  assert.match(matchWebConfig, /GatewayOnlyInterceptor/);
 });
 
 test('leaderboard component keeps realtime motion contract', async () => {
   const source = await text('src/components/Leaderboard.vue');
   assert.match(source, /useQuery/);
-  assert.match(source, /refetchInterval:\s*5000/);
+  assert.match(source, /refetchInterval:\s*30000/);
   assert.match(source, /getLeaderboard/);
-  assert.match(source, /user_france/);
+  assert.match(source, /BOT_PLAYERS/);
+  assert.match(source, /player_messi/);
+  assert.match(source, /player_yamal/);
+  assert.match(source, /refreshFromBackend/);
+  assert.match(source, /applyBackendScores/);
+  assert.match(source, /\/user\/points\/add/);
+  assert.match(source, /subscribeLive/);
+  assert.match(source, /BET_PLACED/);
   assert.match(source, /gsap\.to/);
-  assert.match(source, /TransitionGroup/);
-  assert.match(source, /leaderboard-flip/);
+  assert.match(source, /Flip\.getState/);
+  assert.match(source, /scoreHistory/);
+  assert.match(source, /HISTORY_MAX/);
+  assert.match(source, /COLORS_TOP5/);
+  assert.match(source, /countdown/);
+  assert.match(source, /refreshFromBackend/);
+  assert.match(source, /SCORE HISTORY/);
+  assert.match(source, /VChart/);
+  assert.match(source, /displayList/);
+  assert.doesNotMatch(source, /isFallback/);
+  assert.doesNotMatch(source, /fallback-banner/);
+  assert.doesNotMatch(source, /isRefreshing/);
 });
 
 test('group data component keeps radar and scroll reveal contract', async () => {
+  const dataPage = await text('src/pages/DataPage.vue');
   const source = await text('src/components/GroupData.vue');
+  assert.match(dataPage, /refetchInterval:\s*30000/);
   assert.match(source, /getMatchGroups/);
+  assert.match(source, /subscribeLive/);
+  assert.match(source, /refetchInterval:\s*30000/);
   assert.match(source, /useIntersectionObserver/);
   assert.match(source, /vue-echarts/);
   assert.match(source, /expo\.out/);

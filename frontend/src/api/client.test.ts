@@ -7,8 +7,8 @@ describe('api client session helpers', () => {
     vi.unstubAllGlobals();
   });
 
-  it('uses the gateway default base url', () => {
-    expect(resolveApiBase()).toBe('http://localhost:9000');
+  it('uses same-origin requests by default so Vite proxy can route them', () => {
+    expect(resolveApiBase()).toBe('');
   });
 
   it('lets localStorage override the gateway base url', () => {

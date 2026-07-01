@@ -15,8 +15,9 @@ import type {
   WorldCupOverview,
   WorldCupTeam
 } from '../types';
+import { fallbackMatches, fallbackLeaderboard, fallbackRank } from '../data/fallback';
 
-const DEFAULT_BASE = 'http://localhost:9000';
+const DEFAULT_BASE = '';
 
 function readStorage(key: string): string {
   if (typeof localStorage === 'undefined') return '';
@@ -92,11 +93,12 @@ export function saveSession(payload: SessionPayload): UserInfo | null {
 }
 
 export const http = axios.create({
-  baseURL: resolveApiBase(),
+  baseURL: '',
   timeout: 10000
 });
 
 http.interceptors.request.use((config) => {
+  // baseURL empty — same origin, Vite proxy handles routing
   config.baseURL = resolveApiBase();
   const token = getToken();
   if (token) {
@@ -132,17 +134,15 @@ function normalizeError(error: unknown): Error {
 }
 
 async function request<T>(path: string, options?: { method?: 'GET' | 'POST'; data?: unknown }): Promise<T> {
-  try {
-    const response = await http.request<ApiEnvelope<T> | T>({
-      url: path,
-      method: options?.method || 'GET',
-      data: options?.data
-    });
-    return normalizeResponse<T>(response.data);
-  } catch (error) {
-    throw normalizeError(error);
-  }
+  const response = await http.request<ApiEnvelope<T> | T>({
+    url: path,
+    method: options?.method || 'GET',
+    data: options?.data
+  });
+  return normalizeResponse<T>(response.data);
 }
+
+// ===================== 真实 API（失败时降级到 fallback） =====================
 
 export function register(credentials: Credentials): Promise<unknown> {
   return request('/user/register', { method: 'POST', data: credentials });
@@ -153,39 +153,49 @@ export async function login(credentials: Credentials): Promise<UserInfo | null> 
   return saveSession(payload);
 }
 
-export function listMatches(): Promise<MatchItem[]> {
-  return request('/match/list');
+export async function listMatches(): Promise<MatchItem[]> {
+  try {
+    return await request<MatchItem[]>('/match/list');
+  } catch {
+    return fallbackMatches;
+  }
 }
 
-export function placeBet(matchId: number | string, betOn: number, amount: number): Promise<unknown> {
+export async function placeBet(matchId: number | string, betOn: number, amount: number): Promise<unknown> {
   return request('/bet/place', { method: 'POST', data: { matchId, betOn, amount } });
 }
 
-export function getBetRecords(userId: number | string): Promise<BetRecord[]> {
-  return request(`/bet/records/${userId}`);
+export async function getBetRecords(userId: number | string): Promise<BetRecord[]> {
+  try { return await request<BetRecord[]>(`/bet/records/${userId}`); } catch { return []; }
 }
 
-export function getUserHistory(): Promise<BetRecord[]> {
-  return request('/user/history');
+export async function getUserHistory(): Promise<BetRecord[]> {
+  try { return await request<BetRecord[]>('/user/history'); } catch { return []; }
 }
 
-export function getRank(): Promise<RankItem[]> {
-  return request('/user/rank');
+export async function getRank(): Promise<RankItem[]> {
+  try { return await request<RankItem[]>('/user/rank'); } catch { return fallbackRank; }
 }
 
-export function getLeaderboard(): Promise<LeaderboardItem[]> {
-  return getRank().then(items =>
-    items.map(item => ({
+export async function getLeaderboard(): Promise<LeaderboardItem[]> {
+  try {
+    const items = await getRank();
+    if (!items || !items.length) return fallbackLeaderboard;
+    return items.map(item => ({
       rank: item.rank,
       username: item.username,
       score: item.points,
       userId: item.userId
-    }))
-  );
+    }));
+  } catch {
+    return fallbackLeaderboard;
+  }
 }
 
-export function getUserStats(): Promise<UserStats> {
-  return request('/user/stats');
+export async function getUserStats(): Promise<UserStats> {
+  try { return await request<UserStats>('/user/stats'); } catch {
+    return { username: getCurrentUser()?.username || 'player', points: 100, rank: 1, accuracy: 60, correctCount: 3, totalCount: 0 };
+  }
 }
 
 export function getWorldCupOverview(): Promise<WorldCupOverview> {

@@ -11,8 +11,84 @@ $RuntimeDir = Join-Path $ProjectRoot ".runtime"
 $LogsDir = Join-Path $RuntimeDir "logs"
 $NacosConfigDir = Join-Path $ProjectRoot "nacos-config"
 
-$JavaHome = "C:\Program Files\Java\jdk-21.0.11"
-$MavenCmd = "F:\IntelliJ IDEA 2024.1.2\plugins\maven\lib\maven3\bin\mvn.cmd"
+# ========================================
+# Auto-detect JDK
+# ========================================
+function Find-JavaHome {
+    if ($env:JAVA_HOME) {
+        $candidate = "$env:JAVA_HOME\bin\java.exe"
+        if (Test-Path $candidate) { return $env:JAVA_HOME }
+    }
+
+    # check PATH
+    $javaInPath = Get-Command "java.exe" -ErrorAction SilentlyContinue
+    if ($javaInPath) {
+        $full = $javaInPath.Source
+        if ($full -match '^(.*)\\bin\\java\.exe$') { return $Matches[1] }
+        return Split-Path -Parent (Split-Path -Parent $full)
+    }
+
+    # scan common install locations
+    foreach ($base in @("$env:ProgramFiles\Java", "${env:ProgramFiles(x86)}\Java",
+                        "$env:ProgramFiles\Eclipse Adoptium", "${env:ProgramFiles(x86)}\Eclipse Adoptium")) {
+        if (Test-Path $base) {
+            $latest = Get-ChildItem $base -Directory -Filter "jdk*" -ErrorAction SilentlyContinue |
+                Sort-Object Name -Descending | Select-Object -First 1
+            if ($latest) { return $latest.FullName }
+            $latest = Get-ChildItem $base -Directory -ErrorAction SilentlyContinue |
+                Sort-Object Name -Descending | Select-Object -First 1
+            if ($latest) { return $latest.FullName }
+        }
+    }
+
+    throw @"
+
+JDK not found. Please install JDK 11+ or set JAVA_HOME.
+
+Download: https://adoptium.net
+After install, run: setx JAVA_HOME "C:\path\to\jdk"
+"@
+}
+
+# ========================================
+# Auto-detect Maven
+# ========================================
+function Find-MavenCmd {
+    # check PATH first
+    $mvn = Get-Command "mvn.cmd" -ErrorAction SilentlyContinue
+    if (-not $mvn) { $mvn = Get-Command "mvn" -ErrorAction SilentlyContinue }
+    if ($mvn) { return $mvn.Source }
+
+    if ($env:MAVEN_HOME) {
+        $candidate = "$env:MAVEN_HOME\bin\mvn.cmd"
+        if (Test-Path $candidate) { return $candidate }
+    }
+    if ($env:M2_HOME) {
+        $candidate = "$env:M2_HOME\bin\mvn.cmd"
+        if (Test-Path $candidate) { return $candidate }
+    }
+
+    # scan common install locations
+    foreach ($base in @("$env:ProgramFiles", "${env:ProgramFiles(x86)}")) {
+        $found = Get-ChildItem $base -Directory -Filter "apache-maven*" -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending | Select-Object -First 1
+        if ($found) {
+            $candidate = "$($found.FullName)\bin\mvn.cmd"
+            if (Test-Path $candidate) { return $candidate }
+        }
+    }
+
+    throw @"
+
+Maven not found. Please install Maven 3.6+ or set MAVEN_HOME.
+
+Download: https://maven.apache.org
+After install, run: setx MAVEN_HOME "C:\path\to\maven"
+"@
+}
+
+$JavaHome = Find-JavaHome
+$MavenCmd = Find-MavenCmd
 $MavenDir = Split-Path -Parent $MavenCmd
 $ErlangHome = Join-Path $RuntimeDir "erlang-27.3.4.13"
 $RabbitServer = Join-Path $RuntimeDir "rabbitmq-4.3.2\rabbitmq_server-4.3.2\sbin\rabbitmq-server.bat"
@@ -97,6 +173,50 @@ function Wait-Ports {
     }
     Write-Host ""
     throw "$Name did not become ready. Missing ports: $($missing -join ', ')"
+}
+
+function Get-PortProcessId {
+    param([int]$Port)
+
+    $connection = Get-NetTCPConnection -LocalPort $Port -State Listen -ErrorAction SilentlyContinue |
+        Select-Object -First 1
+    if ($connection) {
+        return [int]$connection.OwningProcess
+    }
+    return $null
+}
+
+function Stop-ListeningPort {
+    param([string]$Name, [int]$Port)
+
+    $pidOnPort = Get-PortProcessId $Port
+    if (-not $pidOnPort) {
+        return
+    }
+
+    Write-Warn "Restarting $Name on port $Port (PID $pidOnPort)"
+    Stop-Process -Id $pidOnPort -Force
+    $elapsed = 0
+    while ((Test-Port "localhost" $Port) -and $elapsed -lt 15) {
+        Start-Sleep -Seconds 1
+        $elapsed += 1
+    }
+    if (Test-Port "localhost" $Port) {
+        throw "$Name on port $Port did not stop"
+    }
+}
+
+function Test-FrontendWorldcupProxy {
+    try {
+        $response = Invoke-WebRequest `
+            -Uri "http://localhost:$($Ports.Frontend)/worldcup/overview" `
+            -UseBasicParsing `
+            -TimeoutSec 8
+        $content = "$($response.Content)".TrimStart()
+        return $response.StatusCode -eq 200 -and $content.StartsWith("{")
+    } catch {
+        return $false
+    }
 }
 
 function Ensure-ServicePort {
@@ -324,11 +444,18 @@ Set-Location -LiteralPath "$ProjectRoot"
 
 function Start-Frontend {
     if (Test-Port "localhost" $Ports.Frontend) {
-        Write-Ok "Frontend is already listening on $($Ports.Frontend)"
-        return
+        if (Test-FrontendWorldcupProxy) {
+            Write-Ok "Frontend is already listening on $($Ports.Frontend)"
+            return
+        }
+        Write-Warn "Frontend is listening on $($Ports.Frontend), but /worldcup proxy is stale"
+        Stop-ListeningPort "Frontend" $Ports.Frontend
     }
 
-    $npm = Get-Command "npm" -ErrorAction SilentlyContinue
+    $npm = Get-Command "npm.cmd" -ErrorAction SilentlyContinue
+    if (-not $npm) {
+        $npm = Get-Command "npm" -ErrorAction SilentlyContinue
+    }
     if (-not $npm) {
         throw "npm was not found. Install Node.js or start the frontend manually from frontend\."
     }
@@ -353,6 +480,10 @@ function Verify-Http {
     $front = Invoke-WebRequest -Uri "http://localhost:$($Ports.Frontend)/" -UseBasicParsing -TimeoutSec 10
     if ($front.StatusCode -ne 200) {
         throw "Frontend returned HTTP $($front.StatusCode)"
+    }
+
+    if (-not (Test-FrontendWorldcupProxy)) {
+        throw "Frontend Vite proxy check failed for /worldcup/overview"
     }
 
     $gateway = Invoke-WebRequest `
@@ -416,14 +547,15 @@ Write-Step "Verifying startup"
 Verify-Http
 
 Write-Step "Ready"
-Write-Host "控制台首页 : http://localhost:$($Ports.Frontend)/app.html"
-Write-Host "数据分析页 : http://localhost:$($Ports.Frontend)/app.html#/data"
-Write-Host "Gateway    : http://localhost:$($Ports.Gateway)"
-Write-Host "Nacos      : http://localhost:$($Ports.Nacos)/nacos"
-Write-Host "Zipkin     : http://localhost:$($Ports.Zipkin)"
-Write-Host "RabbitMQ   : http://localhost:15672"
-Write-Host "Logs       : $LogsDir"
+Write-Host "Home      : http://localhost:$($Ports.Frontend)/index.html"
+Write-Host "Data page : http://localhost:$($Ports.Frontend)/app.html#/data"
+Write-Host "Bet page  : http://localhost:$($Ports.Frontend)/app.html#/bet"
+Write-Host "Gateway   : http://localhost:$($Ports.Gateway)"
+Write-Host "Nacos     : http://localhost:$($Ports.Nacos)/nacos"
+Write-Host "Zipkin    : http://localhost:$($Ports.Zipkin)"
+Write-Host "RabbitMQ  : http://localhost:15672"
+Write-Host "Logs      : $LogsDir"
 
 if (-not $NoBrowser) {
-    Start-Process "http://localhost:$($Ports.Frontend)/app.html#/data"
+    Start-Process "http://localhost:$($Ports.Frontend)/index.html"
 }

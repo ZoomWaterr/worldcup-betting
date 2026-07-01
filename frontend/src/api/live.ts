@@ -1,5 +1,3 @@
-import { resolveApiBase } from './client';
-
 type LiveCallback = (event: { type: string; payload: unknown }) => void;
 
 let es: EventSource | null = null;
@@ -9,7 +7,10 @@ export function subscribeLive(cb: LiveCallback): () => void {
   callbacks.add(cb);
 
   if (!es || es.readyState === EventSource.CLOSED) {
-    const base = resolveApiBase();
+    // SSE through vite proxy to match-service
+    const base = (typeof window !== 'undefined' && (window as typeof window & { WC_API_BASE?: string }).WC_API_BASE)
+      || localStorage.getItem('wc_api_base')
+      || '';
     es = new EventSource(`${base}/sse/live`);
 
     es.addEventListener('connected', () => {

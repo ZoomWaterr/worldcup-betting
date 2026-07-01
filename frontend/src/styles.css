@@ -1,31 +1,31 @@
-@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800&family=Outfit:wght@500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Noto+Sans+SC:wght@400;500;700;800;900&family=Oswald:wght@500;600;700&display=swap');
 @import "tailwindcss";
 
 @theme {
-  --font-sans: "Noto Sans SC", "Outfit", system-ui, sans-serif;
-  --font-display: "Outfit", "Noto Sans SC", system-ui, sans-serif;
+  --font-sans: "Noto Sans SC", system-ui, sans-serif;
+  --font-display: "Oswald", "Noto Sans SC", system-ui, sans-serif;
   --font-mono: "JetBrains Mono", Consolas, monospace;
 
-  --color-pitch-50: #fff7e6;
-  --color-pitch-100: #ffe9b0;
-  --color-pitch-500: #d8173a;
-  --color-pitch-700: #8f102b;
-  --color-pitch-900: #310916;
-  --color-cup-300: #f6d56f;
-  --color-cup-500: #c58a1a;
-  --color-ink-900: #180b14;
-  --color-ink-700: #493344;
-  --color-ink-500: #7a6974;
-  --color-paper-50: #fffaf0;
-  --color-paper-100: #f5ead4;
-  --color-sky-700: #124e9c;
-  --color-stadium-500: #124e9c;
-  --color-stadium-700: #08295a;
-  --color-fiesta-500: #e34220;
-  --color-night-900: #09050c;
+  --color-pitch-50: #251016;
+  --color-pitch-100: #3c131f;
+  --color-pitch-500: #ff334e;
+  --color-pitch-700: #c1121f;
+  --color-pitch-900: #ffef99;
+  --color-cup-300: #ffe76a;
+  --color-cup-500: #ffd700;
+  --color-ink-900: #fff7e6;
+  --color-ink-700: #dfcfc4;
+  --color-ink-500: #a9968b;
+  --color-paper-50: #fff7e6;
+  --color-paper-100: #f1d898;
+  --color-sky-700: #4cc9f0;
+  --color-stadium-500: #4cc9f0;
+  --color-stadium-700: #0a57a8;
+  --color-fiesta-500: #ff334e;
+  --color-night-900: #0f0f0f;
 
-  --shadow-arena: 0 18px 60px rgba(91, 16, 43, 0.14);
-  --shadow-lift: 0 12px 35px rgba(49, 9, 22, 0.18);
+  --shadow-arena: 0 22px 70px rgba(0, 0, 0, 0.32);
+  --shadow-lift: 0 18px 52px rgba(0, 0, 0, 0.34);
 }
 
 @layer base {
@@ -37,18 +37,17 @@
 
   html {
     min-height: 100%;
-    background: #fff7e6;
+    background: #0f0f0f;
   }
 
   body {
     min-height: 100dvh;
     margin: 0;
-    color: #13201a;
+    color: #fff7e6;
     background:
-      radial-gradient(circle at 8% 6%, rgba(246, 213, 111, 0.38), transparent 24rem),
-      radial-gradient(circle at 91% 12%, rgba(18, 78, 156, 0.18), transparent 26rem),
-      radial-gradient(circle at 74% 78%, rgba(216, 23, 58, 0.16), transparent 24rem),
-      linear-gradient(135deg, #fffaf0 0%, #fff2cf 42%, #f3e3cf 100%);
+      linear-gradient(115deg, rgba(193, 18, 31, 0.20) 0%, transparent 34%),
+      linear-gradient(245deg, rgba(10, 87, 168, 0.22) 0%, transparent 38%),
+      linear-gradient(180deg, #0f0f0f 0%, #161010 52%, #0f0f0f 100%);
     font-family: var(--font-sans);
     -webkit-font-smoothing: antialiased;
   }
@@ -60,10 +59,10 @@
     z-index: -1;
     pointer-events: none;
     background-image:
-      linear-gradient(rgba(143, 16, 43, 0.05) 1px, transparent 1px),
-      linear-gradient(90deg, rgba(18, 78, 156, 0.04) 1px, transparent 1px);
-    background-size: 56px 56px;
-    mask-image: linear-gradient(to bottom, rgba(0, 0, 0, 0.72), transparent 82%);
+      linear-gradient(rgba(255, 215, 0, 0.055) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(255, 247, 230, 0.035) 1px, transparent 1px);
+    background-size: 58px 58px;
+    opacity: 0.6;
   }
 
   button,
@@ -88,19 +87,21 @@
 @layer components {
   .arena-shell {
     min-height: 100dvh;
+    background:
+      linear-gradient(180deg, rgba(255, 215, 0, 0.04), transparent 12rem),
+      #0f0f0f;
   }
 
   .arena-surface {
-    border: 1px solid rgba(143, 16, 43, 0.12);
-    background: rgba(255, 250, 240, 0.88);
-    box-shadow: var(--shadow-arena);
-    backdrop-filter: blur(18px) saturate(120%);
+    background: #1c1c1c;
+    border: 1px solid rgba(255, 215, 0, 0.25);
+    box-shadow: 0 0 0 1px rgba(255, 215, 0, 0.08), 0 22px 70px rgba(0, 0, 0, 0.32);
   }
 
   .arena-panel {
-    border: 1px solid rgba(19, 32, 26, 0.10);
-    background: rgba(255, 255, 250, 0.72);
-    box-shadow: 0 10px 32px rgba(91, 16, 43, 0.09);
+    background: #181818;
+    border: 1px solid rgba(255, 255, 255, 0.10);
+    box-shadow: 0 14px 42px rgba(0, 0, 0, 0.24);
   }
 
   .mono,
@@ -133,25 +134,37 @@
 
   .page-data {
     background:
-      radial-gradient(circle at 90% 0%, rgba(18, 78, 156, 0.16), transparent 26rem),
-      radial-gradient(circle at 12% 92%, rgba(246, 213, 111, 0.18), transparent 22rem);
+      linear-gradient(135deg, rgba(76, 201, 240, 0.16), transparent 36rem),
+      linear-gradient(25deg, rgba(255, 215, 0, 0.12), transparent 34rem);
   }
 
   .page-bet {
     background:
-      radial-gradient(circle at 8% 0%, rgba(216, 23, 58, 0.14), transparent 24rem),
-      radial-gradient(circle at 92% 82%, rgba(197, 138, 26, 0.18), transparent 24rem);
+      linear-gradient(145deg, rgba(255, 51, 78, 0.20), transparent 34rem),
+      linear-gradient(315deg, rgba(255, 215, 0, 0.12), transparent 30rem);
   }
 
   .page-rank {
     background:
-      radial-gradient(circle at 12% 8%, rgba(197, 138, 26, 0.22), transparent 22rem),
-      radial-gradient(circle at 90% 60%, rgba(18, 78, 156, 0.14), transparent 24rem);
+      linear-gradient(128deg, rgba(255, 215, 0, 0.15), transparent 28rem),
+      linear-gradient(25deg, rgba(193, 18, 31, 0.22), transparent 32rem);
   }
 
   .page-login {
     background:
-      radial-gradient(circle at 80% 10%, rgba(216, 23, 58, 0.16), transparent 24rem),
-      radial-gradient(circle at 10% 90%, rgba(18, 78, 156, 0.14), transparent 24rem);
+      linear-gradient(130deg, rgba(255, 215, 0, 0.13), transparent 30rem),
+      linear-gradient(300deg, rgba(193, 18, 31, 0.22), transparent 32rem);
+  }
+}
+
+@layer utilities {
+  .bg-white\/60,
+  .bg-white\/62,
+  .bg-white\/65,
+  .bg-white\/70,
+  .bg-white\/72,
+  .bg-white\/78,
+  .bg-white\/80 {
+    background-color: rgba(255, 247, 230, 0.08) !important;
   }
 }
